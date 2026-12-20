@@ -1,4 +1,4 @@
-// Local-only catalog preview. Not served by the shared server.
+// Local preview fixture. Never use this as the integrated answer key.
 window.DEMO_CATALOG = {
   "courses": [
     {
@@ -146,6 +146,187 @@ window.DEMO_CATALOG = {
               "summary": "textContent يغير النص داخل العنصر و classList تعدل أصناف CSS."
             }
           ]
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "chapter_id": 1,
+      "title": "اختبار أساسيات بايثون",
+      "questions": [
+        {
+          "text": "ما نوع القيمة 12 في Python؟",
+          "options": [
+            "str",
+            "int",
+            "bool",
+            "float"
+          ],
+          "correct_index": 1,
+          "points": 5
+        },
+        {
+          "text": "أي تعليمة تخزن نصًا داخل متغير؟",
+          "options": [
+            "name = \"Ali\"",
+            "name == Ali",
+            "print = 12",
+            "if name"
+          ],
+          "correct_index": 0,
+          "points": 5
+        },
+        {
+          "text": "ما نوع القيمة True؟",
+          "options": [
+            "int",
+            "str",
+            "float",
+            "bool"
+          ],
+          "correct_index": 3,
+          "points": 10
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "title": "اختبار الشروط والحلقات",
+      "questions": [
+        {
+          "text": "متى ينفذ جسم if؟",
+          "options": [
+            "دائمًا",
+            "عندما يكون الشرط صحيحًا",
+            "بعد إغلاق البرنامج",
+            "مرة لكل حرف"
+          ],
+          "correct_index": 1,
+          "points": 5
+        },
+        {
+          "text": "ما فائدة for؟",
+          "options": [
+            "تكرار التعليمات",
+            "حذف المتغيرات",
+            "تغيير HTML",
+            "فتح قاعدة بيانات"
+          ],
+          "correct_index": 0,
+          "points": 5
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "title": "اختبار أساسيات HTML",
+      "questions": [
+        {
+          "text": "ما العنصر المستخدم للرابط؟",
+          "options": [
+            "p",
+            "h1",
+            "a",
+            "form"
+          ],
+          "correct_index": 2,
+          "points": 5
+        },
+        {
+          "text": "ما الخاصية التي تحدد وجهة الرابط؟",
+          "options": [
+            "href",
+            "color",
+            "id",
+            "style"
+          ],
+          "correct_index": 0,
+          "points": 5
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "title": "اختبار CSS",
+      "questions": [
+        {
+          "text": "أي خاصية للمسافة الداخلية؟",
+          "options": [
+            "margin",
+            "padding",
+            "color",
+            "font-size"
+          ],
+          "correct_index": 1,
+          "points": 5
+        },
+        {
+          "text": "ما فائدة media queries؟",
+          "options": [
+            "تخزين البيانات",
+            "تشفير كلمات المرور",
+            "تغيير التنسيق حسب الشاشة",
+            "تشغيل Python"
+          ],
+          "correct_index": 2,
+          "points": 5
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "title": "اختبار تحليل البيانات",
+      "questions": [
+        {
+          "text": "ما مثال البيانات الفئوية؟",
+          "options": [
+            "درجة الحرارة",
+            "اسم المدينة",
+            "الطول",
+            "الوزن"
+          ],
+          "correct_index": 1,
+          "points": 5
+        },
+        {
+          "text": "لماذا ننظف البيانات قبل التحليل؟",
+          "options": [
+            "لإزالة المشاكل والتكرار",
+            "لزيادة الأخطاء",
+            "لحذف كل البيانات",
+            "لتغيير لغة الموقع"
+          ],
+          "correct_index": 0,
+          "points": 5
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "title": "اختبار JavaScript",
+      "questions": [
+        {
+          "text": "ما وظيفة addEventListener؟",
+          "options": [
+            "إنشاء قاعدة بيانات",
+            "حذف الصفحة",
+            "ربط حدث بدالة",
+            "تعيين كلمة مرور"
+          ],
+          "correct_index": 2,
+          "points": 5
+        },
+        {
+          "text": "ما فائدة الدالة؟",
+          "options": [
+            "إعادة استخدام التعليمات",
+            "إيقاف المتصفح",
+            "منع جميع الأحداث",
+            "حذف CSS"
+          ],
+          "correct_index": 0,
+          "points": 5
         }
       ]
     }

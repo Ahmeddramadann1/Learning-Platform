@@ -131,9 +131,9 @@ if(!lesson) {
         button.addEventListener('click',async()=>{
             button.disabled=true;
             try {
-                const response=await fetch('/api/lesson-completions',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({lesson_id:id})});
+                const response=await fetch('/api/progress/complete',{method:'POST',credentials:'same-origin',body:new URLSearchParams({lesson_id:id})});
                 const data=await response.json();
-                if(!response.ok||!data.completed)throw new Error(data.error||'تعذر حفظ الدرس.');
+                if(!response.ok||!data.success)throw new Error(data.error||'تعذر حفظ الدرس.');
                 message.textContent='تم إكمال الدرس. ارجع إلى كورساتي للمتابعة.';
                 message.classList.remove('error');button.textContent='✓ مكتمل';
             } catch(error){message.textContent=error.message;message.classList.add('error');button.disabled=false;}

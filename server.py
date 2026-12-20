@@ -37,6 +37,7 @@ PUBLIC_FILES = {
     "/lesson-progress.js",
     "/js/course-utils.js",
     "/js/course-store.js",
+    "/js/quiz-ui.js",
     "/videos/python-variables-preview.png",
 }
 

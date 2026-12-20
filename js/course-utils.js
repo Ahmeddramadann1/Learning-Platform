@@ -29,8 +29,12 @@
         const count=ids.filter(id=>completed.has(id)).length;
         return {count,total:ids.length,percent:ids.length?Math.round(count/ids.length*100):0};
     }
+    function chapterReady(chapter,completed) {
+        return chapter.lessons.length>0 && chapter.lessons.every(l=>completed.has(l.id));
+    }
+    function passed(score,max) {return score!==null && max>0 && score*100>=60*max}
     function status(node,text,error=false) {
         node.textContent=text||'';node.hidden=!text;node.classList.toggle('error',error);
     }
-    window.CourseUtils={categories,levels,normalize,filteredCourses,el,button,progress,status};
+    window.CourseUtils={categories,levels,normalize,filteredCourses,el,button,progress,chapterReady,passed,status};
 })();
