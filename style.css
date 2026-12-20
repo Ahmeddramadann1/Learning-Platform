@@ -158,7 +158,7 @@ body.courses-page {
 .courses-page #enroll-message {color:#18685D;margin:8px 0;}
 .courses-page #enroll-message:empty {display:none;}
 
-.courses-page .courses-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;margin-bottom:16px;align-items:end}
+.courses-page .courses-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;margin-bottom:16px;align-items:end}
 .courses-page .courses-filters label {font-weight:bold}
 .courses-page .courses-filters select {width:100%;display:block;padding:10px;border:1px solid #94AAA7;background:white;border-radius:8px;font:inherit;color:#173C3C}
 .courses-page .courses-filters button {font:inherit;color:#18685D;padding:10px;border:1px solid #94AAA7;background:white;border-radius:8px;cursor:pointer}

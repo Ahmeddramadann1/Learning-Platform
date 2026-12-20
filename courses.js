@@ -14,6 +14,7 @@ let localStorageAvailable = true;
 const pendingEnrollments = new Set();
 const categoryFilter = document.getElementById('category-filter');
 const levelFilter = document.getElementById('level-filter');
+const sortOrder = document.getElementById('sort-order');
 const categories = {programming:'البرمجة',web:'تطوير المواقع',data:'تحليل البيانات',uncategorized:'غير مصنف'};
 const levels = {beginner:'مبتدئ',intermediate:'متوسط',advanced:'متقدم',unspecified:'غير محدد'};
 function fillCategories() {
@@ -23,9 +24,10 @@ function fillCategories() {
     values.forEach(value => categoryFilter.append(new Option(categories[value] || value,value)));
     if (values.includes(previous)) categoryFilter.value = previous;
 }
-[categoryFilter, levelFilter].forEach(node => node.addEventListener('change', searchCourses));
+[categoryFilter, levelFilter, sortOrder].forEach(node => node.addEventListener('change', searchCourses));
 document.getElementById('reset-filters').addEventListener('click', () => {
     searchInput.value = categoryFilter.value = levelFilter.value = '';
+    sortOrder.value = 'default';
     searchCourses();
 });
 try {
@@ -287,6 +289,9 @@ function searchCourses() {
          ...course.chapters.flatMap(ch => [ch.title, ...ch.lessons.map(l => l.title)])]
             .some(value => normalize(value).includes(keyword))
     );
+    if (sortOrder.value === 'asc' || sortOrder.value === 'desc') {
+        results.sort((a,b) => a.title.localeCompare(b.title,'ar') * (sortOrder.value === 'asc' ? 1 : -1));
+    }
     renderCourses(results);
 }
 
