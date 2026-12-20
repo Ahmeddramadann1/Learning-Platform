@@ -52,6 +52,21 @@ CREATE TABLE IF NOT EXISTS lesson_notes (
         REFERENCES lessons(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS favorites (
+    student_id INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (student_id, course_id),
+
+    FOREIGN KEY (student_id) REFERENCES students(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (course_id) REFERENCES courses(id)
+        ON DELETE CASCADE
+);
+
+
 BEGIN;
 
 INSERT INTO courses (title)
