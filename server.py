@@ -12,6 +12,7 @@ from backend.auth import (
     get_connection,
     register_user,
     login_user,
+    change_password,
 )
 
 
@@ -471,6 +472,35 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
             return
 
+        # Change password
+        if path == "/change-password":
+            student = self.get_current_student()
+
+            if student is None:
+                self.reply(
+                    json.dumps({"success": False, "message": "Login required"}),
+                    "application/json",
+                    401
+                )
+                return
+
+            old_password = data.get("old_password", [""])[0]
+            new_password = data.get("new_password", [""])[0]
+            confirm_password = data.get("confirm_password", [""])[0]
+
+            success, message = change_password(
+                student["id"], old_password, new_password, confirm_password
+            )
+
+            status = 200 if success else 400
+            self.reply(
+                json.dumps({"success": success, "message": message}),
+                "application/json",
+                status
+            )
+            return
+
+
         # Logout
         if path == "/logout":
             self.end_session()
@@ -517,3 +547,4 @@ if __name__ == "__main__":
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+
