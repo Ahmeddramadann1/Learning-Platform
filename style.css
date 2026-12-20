@@ -144,14 +144,14 @@ body.courses-page {
 }
 
 /* Member 4 Phase 2 enrollment. */
-.courses-page .courses-enrollment-actions {
+.courses-page .courses-tabs,.courses-page .courses-enrollment-actions {
     display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;
 }
-.courses-page .courses-enroll {
+.courses-page .courses-tabs button,.courses-page .courses-enroll {
     font:inherit;font-weight:bold;cursor:pointer;border:1px solid #18685D;
     border-radius:8px;padding:9px 15px;background:#fff;color:#18685D;
 }
-.courses-page .courses-enroll {
+.courses-page .courses-tabs button[aria-pressed="true"],.courses-page .courses-enroll {
     background:#18685D;color:#fff;
 }
 .courses-page .courses-enroll:disabled {background:#EDF4F3;color:#18685D;cursor:default;opacity:1;}

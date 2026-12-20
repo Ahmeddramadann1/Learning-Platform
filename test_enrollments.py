@@ -31,15 +31,19 @@ class TestEnrollments(unittest.TestCase):
             return data
 
     def test_enrollment_is_per_student_and_persistent(self):
+        self.assertEqual(self.json_request("/api/my-courses"), [])
         self.json_request("/api/enrollments", {"course_id": self.course}, expected=201)
         self.assertTrue(self.helper.course_data()["enrolled"])
         self.assertFalse(self.helper.course_data("b")["enrolled"])
+        self.assertEqual([c["id"] for c in self.json_request("/api/my-courses")], [self.course])
+        self.assertEqual(self.json_request("/api/my-courses", session="b"), [])
         self.json_request("/api/enrollments", {"course_id": self.course}, expected=409)
         with closing(self.helper.connect()) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM enrollments").fetchone()[0], 1)
 
     def test_auth_validation_and_cross_origin(self):
         self.json_request("/api/enrollments", {"course_id": self.course}, "", 401)
+        self.json_request("/api/my-courses", session="", expected=401)
         for value in (True, "1", 0, -1, 2**80):
             self.json_request("/api/enrollments", {"course_id": value}, expected=400)
         self.json_request("/api/enrollments", {"course_id": 99999}, expected=404)

@@ -199,7 +199,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         # Protect pages and data that require login
         if path in {
             "/dashboard.html", "/courses.html", "/lesson.html", "/api/courses",
-            "/api/favorites", "/api/lesson-notes", "/materials.html", "/profile.html"
+            "/api/favorites", "/api/my-courses", "/api/lesson-notes", "/materials.html", "/profile.html"
         }:
             student = self.get_current_student()
 
@@ -262,7 +262,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
         # Get courses from the database
         # Use the same progress data for the dashboard and course list.
-        if path in {"/api/courses", "/dashboard.html"}:
+        if path in {"/api/courses", "/api/my-courses", "/dashboard.html"}:
             with get_connection() as db:
                 courses = []
                 favorite_ids = {item["id"] for item in get_favorites(db, student["id"])}
@@ -279,6 +279,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                 for cid, title in db.execute(
                     "SELECT id, title FROM courses ORDER BY id"
                 ):
+                    if path == "/api/my-courses" and cid not in enrolled_ids:
+                        continue
                     chapters = []
 
                     for chid, chapter in db.execute(

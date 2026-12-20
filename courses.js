@@ -3,9 +3,12 @@ const statusText = document.getElementById('course-status');
 const searchForm = document.getElementById('course-search');
 const searchInput = document.getElementById('search-input');
 let courses = [];
+let myCoursesOnly = false;
 const offline = window.location.protocol === 'file:';
 const enrollStorageKey = 'learning-platform-team-enrollment-v1';
 const enrollmentMessage = document.getElementById('enroll-message');
+const allTab = document.getElementById('all-tab');
+const myTab = document.getElementById('my-tab');
 let localEnrollments = [];
 let localStorageAvailable = true;
 const pendingEnrollments = new Set();
@@ -15,6 +18,16 @@ try {
         if (Array.isArray(stored)) localEnrollments = stored.filter(Number.isInteger);
     }
 } catch { localStorageAvailable = false; }
+
+function setView(mine) {
+    myCoursesOnly = mine;
+    allTab.setAttribute('aria-pressed', String(!mine));
+    myTab.setAttribute('aria-pressed', String(mine));
+    document.getElementById('page-heading').textContent = mine ? 'كورساتي' : 'الكورسات';
+    searchCourses();
+}
+allTab.addEventListener('click', () => setView(false));
+myTab.addEventListener('click', () => setView(true));
 
 async function enrollCourse(course) {
     if (course.enrolled || pendingEnrollments.has(course.id)) return;
@@ -135,7 +148,10 @@ function favoriteButton(course) {
 
 function renderCourses(items) {
     courseList.replaceChildren();
-    statusText.textContent = items.length ? '' : 'لا توجد كورسات مطابقة للبحث';
+    document.getElementById('my-count').textContent = courses.filter(c => c.enrolled).length;
+    statusText.textContent = items.length ? '' : (
+        myCoursesOnly && !courses.some(c => c.enrolled)
+            ? 'لم تسجل في أي كورس حتى الآن' : 'لا توجد كورسات مطابقة للبحث');
 
     for (const course of items) {
         const card = element('details', 'courses-card');
@@ -199,13 +215,13 @@ function normalize(text) {
 function searchCourses() {
     const keyword = normalize(searchInput.value);
     const results = courses.filter(course =>
-        normalize(course.title).includes(keyword) ||
+        (!myCoursesOnly || course.enrolled) && (normalize(course.title).includes(keyword) ||
         course.chapters.some(chapter =>
             normalize(chapter.title).includes(keyword) ||
             chapter.lessons.some(lesson =>
                 normalize(lesson.title).includes(keyword)
             )
-        )
+        ))
     );
     renderCourses(results);
 }
@@ -225,7 +241,7 @@ async function loadCourses() {
         const response = await fetch('/api/courses');
         if (!response.ok) throw new Error('Could not load courses');
         courses = await response.json();
-        searchCourses();
+        setView(new URLSearchParams(window.location.search).get('view') === 'my' || myCoursesOnly);
         searchInput.disabled = false;
         searchForm.querySelector('button').disabled = false;
     } catch (error) {
@@ -267,7 +283,7 @@ const demoCourses = [
 
 if (offline) {
     courses = demoCourses.map(course => ({...course, enrolled: localEnrollments.includes(course.id)}));
-    searchCourses();
+    setView(new URLSearchParams(window.location.search).get('view') === 'my');
 } else {
     loadCourses();
     // Refresh progress when Back restores a cached page after a lesson.
