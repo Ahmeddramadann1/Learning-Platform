@@ -67,6 +67,40 @@ async function enrollCourse(course) {
     }
 }
 
+async function unenrollCourse(course) {
+    if (!course.enrolled || pendingEnrollments.has(course.id)) return;
+    pendingEnrollments.add(course.id);
+    searchCourses();
+    enrollmentMessage.textContent = '';
+    try {
+        if (offline) {
+            localEnrollments = localEnrollments.filter(id => id !== course.id);
+            try { localStorage.setItem(enrollStorageKey, JSON.stringify(localEnrollments)); }
+            catch { localStorageAvailable = false; }
+        } else {
+            const response = await fetch('/api/unenrollments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify({course_id: course.id})
+            });
+            if (response.status === 401) {
+                location.assign('/login.html');
+                return;
+            }
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'تعذر إلغاء التسجيل.');
+        }
+        course.enrolled = false;
+        enrollmentMessage.textContent = 'تم إلغاء التسجيل. بيانات التقدم والمفضلة محفوظة.';
+    } catch (error) {
+        enrollmentMessage.textContent = error.message || 'تعذر إلغاء التسجيل.';
+    } finally {
+        pendingEnrollments.delete(course.id);
+        searchCourses();
+    }
+}
+
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -171,6 +205,15 @@ function renderCourses(items) {
         enroll.disabled = course.enrolled || pendingEnrollments.has(course.id);
         enroll.addEventListener('click', () => enrollCourse(course));
         actions.append(enroll);
+        if (course.enrolled && myCoursesOnly) {
+            const remove = element('button','courses-unenroll','إلغاء التسجيل');
+            remove.type = 'button';
+            remove.disabled = pendingEnrollments.has(course.id);
+            remove.addEventListener('click', () => {
+                if (window.confirm('هل تريد إلغاء التسجيل؟')) unenrollCourse(course);
+            });
+            actions.append(remove);
+        }
         card.append(actions);
         if (Number.isFinite(course.progress_percent)) {
             card.append(courseProgress(course));

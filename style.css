@@ -157,3 +157,6 @@ body.courses-page {
 .courses-page .courses-enroll:disabled {background:#EDF4F3;color:#18685D;cursor:default;opacity:1;}
 .courses-page #enroll-message {color:#18685D;margin:8px 0;}
 .courses-page #enroll-message:empty {display:none;}
+
+.courses-page .courses-unenroll {font:inherit;font-weight:bold;color:#A12626;border:1px solid #A12626;background:#fff;border-radius:8px;padding:9px 15px;cursor:pointer;}
+.courses-page .courses-unenroll:hover:not(:disabled) {background:#FBECEC;}

@@ -41,6 +41,19 @@ class TestEnrollments(unittest.TestCase):
         with closing(self.helper.connect()) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM enrollments").fetchone()[0], 1)
 
+    def test_cancel_preserves_other_student_and_progress(self):
+        for session in ("a", "b"):
+            self.json_request("/api/enrollments", {"course_id":self.course}, session, 201)
+        self.helper.complete(self.helper.lessons[0])
+        self.helper.request("/api/favorites/add", "a", {"course_id":self.course})
+        self.json_request("/api/unenrollments", {"course_id":self.course})
+        self.json_request("/api/unenrollments", {"course_id":self.course})
+        self.assertFalse(self.helper.course_data()["enrolled"])
+        self.assertTrue(self.helper.course_data("b")["enrolled"])
+        self.assertEqual(self.helper.course_data()["completed_lessons"],1)
+        self.assertTrue(self.helper.course_data()["is_favorite"])
+        self.json_request("/api/enrollments", {"course_id":self.course}, expected=201)
+
     def test_auth_validation_and_cross_origin(self):
         self.json_request("/api/enrollments", {"course_id": self.course}, "", 401)
         self.json_request("/api/my-courses", session="", expected=401)

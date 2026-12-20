@@ -43,7 +43,7 @@ def positive_id(value):
 
 def handle_enrollment_request(handler, connect):
     path = urlsplit(handler.path).path
-    if path != "/api/enrollments":
+    if path not in {"/api/enrollments", "/api/unenrollments"}:
         return False
     try:
         if handler.command != "POST":
@@ -61,13 +61,20 @@ def handle_enrollment_request(handler, connect):
                 raise RequestError(401, "سجّل الدخول أولًا.")
             if not db.execute("SELECT 1 FROM courses WHERE id=?", (course_id,)).fetchone():
                 raise RequestError(404, "الكورس غير موجود.")
-            cursor = db.execute("""
-                INSERT INTO enrollments(student_id,course_id) VALUES (?,?)
-                ON CONFLICT(student_id,course_id) DO NOTHING
-            """, (student["id"], course_id))
-            if cursor.rowcount == 0:
-                raise RequestError(409, "أنت مسجل في هذا الكورس بالفعل.")
-        reply(handler, 201, {"course_id": course_id, "enrolled": True})
+            if path == "/api/unenrollments":
+                db.execute("DELETE FROM enrollments WHERE student_id=? AND course_id=?",
+                           (student["id"], course_id))
+            else:
+                cursor = db.execute("""
+                    INSERT INTO enrollments(student_id,course_id) VALUES (?,?)
+                    ON CONFLICT(student_id,course_id) DO NOTHING
+                """, (student["id"], course_id))
+                if cursor.rowcount == 0:
+                    raise RequestError(409, "أنت مسجل في هذا الكورس بالفعل.")
+        if path == "/api/unenrollments":
+            reply(handler, 200, {"course_id": course_id, "enrolled": False})
+        else:
+            reply(handler, 201, {"course_id": course_id, "enrolled": True})
     except RequestError as err:
         reply(handler, err.status, {"error": err.message,
                                   "code": "already_enrolled" if err.status == 409 else "request_error"})
