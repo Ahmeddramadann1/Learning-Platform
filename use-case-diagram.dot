@@ -1,0 +1,30 @@
+digraph UseCases {
+  graph [rankdir=LR,bgcolor="white",pad=.25,nodesep=.28,ranksep=.8,fontname="Arial",label="Learning Platform | Courses & Chapter Assessments",labelloc=t,fontsize=20];
+  node [fontname="Arial",fontsize=12,color="#94AAA7",style=filled,fillcolor="white",fontcolor="#173C3C"];
+  edge [fontname="Arial",fontsize=10,color="#486562"];
+  student [shape=plaintext,label="●\n╱│╲\n╱ ╲\nStudent"];
+  author [shape=plaintext,label="●\n╱│╲\n╱ ╲\nAuthorized Quiz Author"];
+  subgraph cluster_courses {
+    label="Courses and Assessments";color="#18685D";style=rounded;fontname="Arial";
+    browse [shape=ellipse,label="Browse courses"];
+    search [shape=ellipse,label="Search, filter and sort"];
+    enroll [shape=ellipse,label="Enroll / cancel enrollment",fillcolor="#EDF4F3"];
+    mine [shape=ellipse,label="View My Courses"];
+    lesson [shape=ellipse,label="Open lesson"];
+    complete [shape=ellipse,label="Complete chapter lessons"];
+    quiz [shape=ellipse,label="Take chapter assessment",fillcolor="#EDF4F3"];
+    check [shape=ellipse,label="Verify enrollment &\nchapter completion"];
+    grade [shape=ellipse,label="Grade and store attempt"];
+    results [shape=ellipse,label="View score / best result"];
+    create [shape=ellipse,label="Create & publish quiz",fillcolor="#EDF4F3"];
+    define [shape=ellipse,label="Set questions, correct\nchoices and points"];
+    {rank=same;browse;search;enroll;mine;lesson;complete;quiz;results;create}
+  }
+  student -> {browse search enroll mine lesson complete quiz results} [arrowhead=none];
+  author -> create [arrowhead=none];
+  quiz -> check [style=dashed,label="«include»",arrowhead=vee];
+  quiz -> grade [style=dashed,label="«include»",arrowhead=vee];
+  create -> define [style=dashed,label="«include»",arrowhead=vee];
+  note [shape=note,label="Integrated: validated session and role.\nCompletion comes from the progress owner."];
+  check -> note [style=dotted,arrowhead=none];
+}

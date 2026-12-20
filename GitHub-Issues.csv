@@ -1,0 +1,14 @@
+Backlog ID,Title,Description,Priority,Story Points,Milestone,Proposed Status,Labels
+M4-01,Implement course enrollment,"Enroll valid student in course; prevent duplicate; persist per student.",High,5,Phase 2 - Courses Features,In Review,feature
+M4-02,Implement My Courses,"Show current student's enrollments and empty state; persist across refresh.",High,3,Phase 2 - Courses Features,In Review,feature
+M4-03,Implement course filtering,"Combine category and level filters with existing search.",High,3,Phase 2 - Courses Features,In Review,feature
+M4-04,Implement course name sorting,"Provide ascending and descending name order and reset.",Medium,2,Phase 2 - Courses Features,In Review,feature
+M4-05,Document course use cases and classes,"Review UML against shared system model.",Medium,2,Phase 2 - Documentation,In Review,documentation
+M4-06,Organize GitHub project board,"Add existing or new issues; link milestones; set statuses and priorities.",Medium,2,Phase 2 - Documentation,To Do,documentation
+M4-07,Maintain Scrum meeting notes,"Record actual date attendees decisions blockers and follow-up actions.",Medium,1,Phase 2 - Documentation,To Do,documentation
+M4-08,Integrate courses with shared server,"Verify authentication migration real course data and lesson navigation; request review.",High,3,Phase 2 - Integration & Release,To Do,integration
+M4-09,Implement course unenrollment,"Cancel the current student enrollment; preserve other students and course data; allow re-enrollment.",Medium,2,Phase 2 - Courses Features,In Review,feature
+M4-10,Improve course UI and metadata,"Responsive course cards, descriptions, counts and filter results.",Medium,3,Phase 2 - Courses Features,In Review,feature
+M4-11,Implement chapter assessments,"Require enrollment and chapter completion; grade on backend and save attempts.",High,5,Phase 2 - Assessments,In Review,feature
+M4-12,Implement quiz authoring,"Authorized author creates MCQs, correct answers and points; one quiz per chapter.",High,5,Phase 2 - Assessments,In Review,feature
+M4-13,Display assessment results,"Show score, maximum, correct count, best and retakes.",Medium,3,Phase 2 - Assessments,In Review,feature

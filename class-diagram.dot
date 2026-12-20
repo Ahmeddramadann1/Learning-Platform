@@ -1,0 +1,27 @@
+digraph Classes {
+ graph [rankdir=TB,bgcolor="white",pad=.3,nodesep=.48,ranksep=.78,fontname="Arial",label="Learning Platform | Courses & Assessments — Domain Model",labelloc=t,fontsize=20];
+ node [shape=record,fontname="Arial",fontsize=12,color="#18685D",style=filled,fillcolor="#EDF4F3",fontcolor="#173C3C",margin=.12];
+ edge [fontname="Arial",fontsize=10,color="#486562",labelfontcolor="#173C3C",labeldistance=2.4];
+ student [label="{Student|id: int\lname: str\lemail: str\l}"];
+ course [label="{Course|id: int\ltitle: str\ldescription: str\lcategory: str\llevel: str\l}"];
+ enroll [label="{Enrollment|student_id: int (PK, FK)\lcourse_id: int (PK, FK)\lenrolled_at: datetime\l}"];
+ chapter [label="{Chapter|id: int\lcourse_id: int (FK)\ltitle: str\l}"];
+ lesson [label="{Lesson|id: int\lchapter_id: int (FK)\ltitle: str\lvideo_url: str?\l}"];
+ quiz [label="{Quiz|id: int\lchapter_id: int (unique FK)\ltitle: str\l}"];
+ question [label="{QuizQuestion|id: int\lquiz_id: int (FK)\lposition: int\lquestion_text: str\loptions_json: str\lcorrect_index: int\lpoints: int\l}"];
+ attempt [label="{QuizAttempt|id: int\lstudent_id: int (FK)\lquiz_id: int (FK)\lscore / max_score: int\lcorrect_count / question_count: int\lanswers_json: str\lsubmitted_at: datetime\l}"];
+ progress [shape=note,fillcolor=white,label="Shared progress service\nprovides completed lesson IDs.\nPreview uses demo-only table."];
+ {rank=same;student;course}
+ {rank=same;enroll;chapter}
+ {rank=same;quiz;lesson}
+ {rank=same;attempt;question;progress}
+ student -> enroll [arrowhead=none,headlabel="0..*",taillabel="1"];
+ course -> enroll [arrowhead=none,headlabel="0..*",taillabel="1"];
+ course -> chapter [dir=both,arrowtail=diamond,arrowhead=none,headlabel="0..*",taillabel="1"];
+ chapter -> lesson [dir=both,arrowtail=diamond,arrowhead=none,headlabel="0..*",taillabel="1"];
+ chapter -> quiz [arrowhead=none,headlabel="0..1",taillabel="1"];
+ quiz -> question [dir=both,arrowtail=diamond,arrowhead=none,headlabel="1..*",taillabel="1"];
+ student -> attempt [arrowhead=none,headlabel="0..*",taillabel="1"];
+ quiz -> attempt [arrowhead=none,headlabel="0..*",taillabel="1"];
+ lesson -> progress [style=dotted,arrowhead=none];
+}
