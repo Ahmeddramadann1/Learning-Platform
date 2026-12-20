@@ -5,9 +5,119 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الكورسات | منصة التعلّم</title>
     <link rel="stylesheet" href="style.css">
+    <script src="js/course-utils.js" defer></script>
+    <script src="js/course-store.js" defer></script>
+    <script src="js/quiz-ui.js" defer></script>
     <script src="courses.js" defer></script>
 </head>
 <body class="courses-page">
+
+    <a class="courses-skip" href="#main-content">انتقل إلى المحتوى</a>
+    <header class="courses-topbar">
+        <div class="courses-header-inner">
+            <a class="courses-brand" href="courses.html"><span class="brand-mark" aria-hidden="true">ت</span> منصة التعلّم</a>
+            <nav class="courses-tabs" aria-label="صفحات الكورسات">
+                <button id="all-tab" type="button" aria-pressed="true">كل الكورسات</button>
+                <button id="my-tab" type="button" aria-pressed="false">كورساتي <span id="my-count" class="nav-count">0</span></button>
+                <button id="results-tab" type="button" aria-pressed="false">نتائجي</button>
+                <button id="builder-tab" type="button" aria-pressed="false" hidden>إنشاء اختبار</button>
+                <a class="team-link" href="dashboard.html">لوحة التحكم</a>
+                <a class="team-link" href="profile.html">حسابي</a>
+                <a class="team-link" href="/logout">خروج</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" class="courses-main">
+        <p id="demo-notice" class="courses-notice" hidden>وضع تجربة محلية — حساب وبيانات تجريبية. لا تُستخدم كدرجات حقيقية.</p>
+        <div class="courses-intro">
+            <div>
+                <p class="courses-kicker" id="page-kicker">تعلّم بالوتيرة التي تناسبك</p>
+                <h1 id="page-heading">استكشف الكورسات</h1>
+                <p id="page-description">اختر المجال المناسب، تابع دروسك، واختبر معرفتك بعد كل فصل.</p>
+            </div>
+            <div class="courses-overview" id="overview" aria-label="ملخص تعلّمك">
+                <div><strong id="stat-courses">0</strong><span>كورس متاح</span></div>
+                <div><strong id="stat-enrolled">0</strong><span>كورس مسجّل</span></div>
+                <div><strong id="stat-assessments">0</strong><span>اختبار مجتاز*</span></div>
+            </div>
+        </div>
+        <section id="catalog-view">
+            <div class="courses-filter-panel">
+                <form id="course-search" role="search" class="courses-search">
+                    <label for="search-input">ابحث في الكورسات</label>
+                    <div class="search-line">
+                        <input id="search-input" type="search" placeholder="اسم الكورس، الفصل أو الدرس">
+                        <button type="submit" class="primary-button">بحث</button>
+                    </div>
+                </form>
+                <div class="courses-filters">
+                    <label for="category-filter">المجال
+                        <select id="category-filter"><option value="">كل المجالات</option></select>
+                    </label>
+                    <label for="level-filter">المستوى
+                        <select id="level-filter">
+                            <option value="">كل المستويات</option>
+                            <option value="beginner">مبتدئ</option>
+                            <option value="intermediate">متوسط</option>
+                            <option value="advanced">متقدم</option>
+                            <option value="unspecified">غير محدد</option>
+                        </select>
+                    </label>
+                    <label for="sort-order">الترتيب
+                        <select id="sort-order">
+                            <option value="default">الترتيب الأصلي</option>
+                            <option value="asc">الاسم (أ ← ي)</option>
+                            <option value="desc">الاسم (ي ← أ)</option>
+                        </select>
+                    </label>
+                    <button id="reset-filters" type="button" class="secondary-button">مسح الفلاتر</button>
+                </div>
+            </div>
+            <div class="courses-results">
+                <h2 id="result-heading">الكورسات المتاحة</h2>
+                <span id="result-count" aria-live="polite"></span>
+            </div>
+            <p id="enroll-message" class="inline-message" role="status" aria-live="polite" hidden></p>
+            <p id="course-status" role="status" aria-live="polite"></p>
+            <section id="course-list" class="courses-grid" aria-label="قائمة الكورسات"></section>
+            <p class="courses-footnote">* يُحتسب الاختبار مجتازًا إذا حصلت على 60% أو أكثر من درجته في أي محاولة.</p>
+        </section>
+        <section id="results-view" hidden>
+            <div class="results-panel">
+                <div class="courses-results results-title"><h2>أفضل درجات الاختبارات</h2><span id="grade-count"></span></div>
+                <div id="grade-list" class="grade-list"></div>
+            </div>
+            <div class="results-panel">
+                <div class="courses-results results-title"><h2>المحاولات الأخيرة</h2><span>آخر 50 محاولة</span></div>
+                <div id="attempt-list"></div>
+            </div>
+        </section>
+        <section id="builder-view" hidden>
+            <div class="builder-layout">
+                <form id="quiz-builder" class="builder-card">
+                    <h2>بيانات الاختبار</h2>
+                    <label for="quiz-chapter">اختر الكورس والفصل
+                        <select id="quiz-chapter" required></select>
+                    </label>
+                    <label for="quiz-title">عنوان الاختبار
+                        <input id="quiz-title" type="text" required maxlength="150" placeholder="اختبار نهاية الفصل">
+                    </label>
+                    <div class="builder-heading"><h2>الأسئلة</h2><button id="add-question" type="button" class="secondary-button">+ إضافة سؤال</button></div>
+                    <div id="question-editor"></div>
+                    <div class="builder-submit">
+                        <span id="builder-total">إجمالي الدرجات: 0</span>
+                        <button id="publish-quiz" type="submit" class="primary-button">نشر الاختبار</button>
+                    </div>
+                    <p id="builder-message" class="inline-message" role="status" aria-live="polite" hidden></p>
+                </form>
+                <aside class="builder-card builder-sidebar">
+                    <h2>الاختبارات المنشورة</h2>
+                    <p>اختبار واحد لكل فصل. الإجابات الصحيحة لا تظهر للطلاب قبل الحل.</p>
+                    <div id="published-quizzes"></div>
+                </aside>
+            </div>
+        </section>
+
 <nav class="student-nav">
     <a href="/dashboard.html">Dashboard</a>
     <a href="/courses.html">Courses</a>
@@ -24,6 +134,14 @@
         </form>
         <p id="course-status" role="status" aria-live="polite"></p>
         <section id="course-list" aria-label="قائمة الكورسات"></section>
+
     </main>
+    <dialog id="quiz-dialog" aria-labelledby="quiz-dialog-title" class="quiz-dialog">
+        <div class="quiz-dialog-header">
+            <div><p class="courses-kicker">اختبار نهاية الفصل</p><h2 id="quiz-dialog-title">الاختبار</h2></div>
+            <button type="button" id="quiz-close" class="secondary-button" aria-label="إغلاق الاختبار">إغلاق</button>
+        </div>
+        <div id="quiz-content" aria-live="polite"></div>
+    </dialog>
 </body>
 </html>

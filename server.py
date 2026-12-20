@@ -15,6 +15,10 @@ from backend.auth import (
 )
 
 
+from backend.course_management import handle_enrollment_request, ensure_course_metadata
+from backend.assessments import handle_assessment_request
+
+
 # Session storage
 SESSIONS = {}
 SESSIONS_LOCK = threading.Lock()
@@ -31,6 +35,9 @@ PUBLIC_FILES = {
     "/profile.css",
     "/profile.js",
     "/lesson-progress.js",
+    "/js/course-utils.js",
+    "/js/course-store.js",
+    "/js/quiz-ui.js",
     "/videos/python-variables-preview.png",
 }
 
@@ -175,6 +182,12 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         path = url.path
 
+        if handle_assessment_request(self, get_connection):
+            return
+
+        if handle_enrollment_request(self, get_connection):
+            return
+
         # Home page
         if path == "/":
             if self.get_current_student():
@@ -193,7 +206,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         # Protect pages and data that require login
         if path in {
             "/dashboard.html", "/courses.html", "/lesson.html", "/api/courses",
-            "/api/favorites", "/api/lesson-notes", "/materials.html", "/profile.html"
+            "/api/favorites", "/api/my-courses", "/api/lesson-notes", "/materials.html", "/profile.html"
         }:
             student = self.get_current_student()
 
@@ -256,10 +269,13 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
         # Get courses from the database
         # Use the same progress data for the dashboard and course list.
-        if path in {"/api/courses", "/dashboard.html"}:
+        if path in {"/api/courses", "/api/my-courses", "/dashboard.html"}:
             with get_connection() as db:
                 courses = []
                 favorite_ids = {item["id"] for item in get_favorites(db, student["id"])}
+                enrolled_ids = {row[0] for row in db.execute(
+                    "SELECT course_id FROM enrollments WHERE student_id=?", (student["id"],)
+                )}
                 completed_ids = {
                     row[0] for row in db.execute(
                         "SELECT lesson_id FROM progress WHERE student_id = ?",
@@ -267,9 +283,11 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     )
                 }
 
-                for cid, title in db.execute(
-                    "SELECT id, title FROM courses ORDER BY id"
+                for cid, title, description, category, level in db.execute(
+                    "SELECT id, title, description, category, level FROM courses ORDER BY id"
                 ):
+                    if path == "/api/my-courses" and cid not in enrolled_ids:
+                        continue
                     chapters = []
 
                     for chid, chapter in db.execute(
@@ -287,7 +305,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                             "id": chid,
                             "title": chapter,
                             "lessons": [
-                                {"id": i, "title": t}
+                                {"id": i, "title": t, "completed": i in completed_ids}
                                 for i, t in rows
                             ]
                         })
@@ -302,12 +320,16 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
                     percentage = round(100 * completed / total, 2) if total else 0
                     courses.append({
+                        "enrolled": cid in enrolled_ids,
                         "is_favorite": cid in favorite_ids,
                         "total_lessons": total,
                         "completed_lessons": completed,
                         "progress_percent": percentage,
                         "id": cid,
                         "title": title,
+                        "description": description or "",
+                        "category": category or "uncategorized",
+                        "level": level or "unspecified",
                         "chapters": chapters
                     })
 
@@ -407,6 +429,12 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+
+        if handle_assessment_request(self, get_connection):
+            return
+
+        if handle_enrollment_request(self, get_connection):
+            return
 
         # Save or update lesson notes
         if path == "/api/lesson-notes":
@@ -697,6 +725,7 @@ if __name__ == "__main__":
                 encoding="utf-8-sig"
             )
         )
+        ensure_course_metadata(db)
 
     try:
         server = ThreadingHTTPServer(
