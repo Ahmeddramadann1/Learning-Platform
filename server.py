@@ -28,6 +28,7 @@ PUBLIC_FILES = {
     "/style.css",
     "/courses.css",
     "/lesson.css",
+    "/lesson-progress.js",
     "/videos/python-variables-preview.png",
 }
 
@@ -205,6 +206,11 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     (lesson_id,)
                 ).fetchone()
 
+                completed = db.execute(
+                    "SELECT 1 FROM progress WHERE student_id = ? AND lesson_id = ?",
+                    (student["id"], lesson_id)
+                ).fetchone() is not None
+
             if row is None:
                 self.send_error(404)
                 return
@@ -235,6 +241,11 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                 "{{CONTENT}}", content
             )
 
+            progress_script = (
+                '<script src="/lesson-progress.js" '
+                f'data-completed="{int(completed)}"></script>'
+            )
+            page = page.replace("</body>", progress_script + "</body>")
             self.reply(page, "text/html")
             return
 
