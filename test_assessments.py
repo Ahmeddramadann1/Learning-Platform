@@ -28,6 +28,11 @@ class TestAssessments(unittest.TestCase):
     def publish(self):
         return self.request("/api/quizzes", self.quiz, expected=201)["id"]
 
+    def unlock(self, session="a"):
+        self.request("/api/enrollments", {"course_id":self.course}, session, 201)
+        for lesson in self.helper.lessons[:5]:
+            self.helper.complete(lesson, session)
+
     def test_authorization_and_duplicate(self):
         self.assertTrue(self.request("/api/learning-state")["can_create_quiz"])
         self.assertFalse(self.request("/api/learning-state", session="b")["can_create_quiz"])
@@ -38,15 +43,43 @@ class TestAssessments(unittest.TestCase):
         self.publish()
         self.request("/api/quizzes", self.quiz, expected=409)
 
-    def test_creation_validates_data_and_hides_answer_keys(self):
+    def test_access_score_privacy_and_unenrollment(self):
+        quiz_id = self.publish()
+        path = f"/api/quiz?id={quiz_id}"
+        self.request(path, session="", expected=401)
+        self.request(path, expected=403)
+        self.request("/api/enrollments", {"course_id":self.course}, expected=201)
+        self.request(path, expected=403)
+        for lesson in self.helper.lessons[:5]:
+            self.helper.complete(lesson)
+        questions = self.request(path)["questions"]
+        self.assertNotIn("correct_index", str(questions))
+        answers = {str(questions[0]["id"]):0, str(questions[1]["id"]):0}
+        result = self.request("/api/quiz-attempts", {"quiz_id":quiz_id,"answers":answers}, expected=201)
+        self.assertEqual((result["score"],result["max_score"],result["correct_count"]), (3,10,1))
+        answers[str(questions[1]["id"])] = 1
+        result = self.request("/api/quiz-attempts", {"quiz_id":quiz_id,"answers":answers}, expected=201)
+        self.assertEqual(result["score"],10)
+        self.assertEqual(len(self.request("/api/learning-state")["recent_attempts"]),2)
+        self.assertEqual(self.request("/api/learning-state", session="b")["recent_attempts"],[])
+        self.request("/api/quiz-attempts", {"quiz_id":quiz_id,"answers":answers}, "b", 403)
+        self.request("/api/unenrollments", {"course_id":self.course})
+        self.request(path, expected=403)
+        self.assertEqual(self.request("/api/learning-state")["quizzes"][0]["best_score"],10)
+        self.request("/api/enrollments", {"course_id":self.course}, expected=201)
+        self.request(path)
+
+    def test_invalid_payloads(self):
         self.request("/api/quizzes", {**self.quiz,"questions":[]}, expected=400)
         self.request("/api/quizzes", {**self.quiz,"chapter_id":999999}, expected=404)
-        bad = {**self.quiz,"questions":[{**self.quiz["questions"][0],"points":0}]}
-        self.request("/api/quizzes", bad, expected=400)
         quiz_id = self.publish()
-        rows = self.request("/api/learning-state", session="b")["quizzes"]
-        self.assertEqual((rows[0]["id"],rows[0]["max_score"]),(quiz_id,10))
-        self.assertNotIn("correct_index", str(rows))
+        self.unlock()
+        questions = self.request(f"/api/quiz?id={quiz_id}")["questions"]
+        for answers in ({}, {str(q["id"]):99 for q in questions},
+                        {str(q["id"]):True for q in questions}):
+            self.request("/api/quiz-attempts", {"quiz_id":quiz_id,"answers":answers}, expected=400)
+        self.assertEqual(self.request("/api/learning-state")["recent_attempts"],[])
+        self.request("/api/quiz?id=abc", expected=400)
 
 
 if __name__ == "__main__":

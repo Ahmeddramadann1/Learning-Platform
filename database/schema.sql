@@ -96,6 +96,19 @@ CREATE TABLE IF NOT EXISTS quiz_questions (
     UNIQUE(quiz_id, position)
 );
 
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+    id INTEGER PRIMARY KEY,
+    student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+    score INTEGER NOT NULL CHECK(score >= 0),
+    max_score INTEGER NOT NULL CHECK(max_score > 0 AND score <= max_score),
+    correct_count INTEGER NOT NULL CHECK(correct_count >= 0),
+    question_count INTEGER NOT NULL CHECK(question_count > 0 AND correct_count <= question_count),
+    answers_json TEXT NOT NULL,
+    submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_quiz_attempts_student ON quiz_attempts(student_id, quiz_id);
+
 BEGIN;
 
 INSERT INTO courses (title)
