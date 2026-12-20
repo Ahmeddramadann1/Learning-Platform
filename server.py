@@ -142,6 +142,12 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         if path == "/api/courses":
             with get_connection() as db:
                 courses = []
+                completed_ids = {
+                    row[0] for row in db.execute(
+                        "SELECT lesson_id FROM progress WHERE student_id = ?",
+                        (student["id"],)
+                    )
+                }
 
                 for cid, title in db.execute(
                     "SELECT id, title FROM courses ORDER BY id"
@@ -168,7 +174,19 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                             ]
                         })
 
+                    total = 0
+                    completed = 0
+                    for section in chapters:
+                        for lesson in section["lessons"]:
+                            total += 1
+                            if lesson["id"] in completed_ids:
+                                completed += 1
+
+                    percentage = round(100 * completed / total, 2) if total else 0
                     courses.append({
+                        "total_lessons": total,
+                        "completed_lessons": completed,
+                        "progress_percent": percentage,
                         "id": cid,
                         "title": title,
                         "chapters": chapters
