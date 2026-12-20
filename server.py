@@ -15,6 +15,9 @@ from backend.auth import (
 )
 
 
+from backend.course_management import handle_enrollment_request
+
+
 # Session storage
 SESSIONS = {}
 SESSIONS_LOCK = threading.Lock()
@@ -175,6 +178,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         path = url.path
 
+        if handle_enrollment_request(self, get_connection):
+            return
+
         # Home page
         if path == "/":
             if self.get_current_student():
@@ -260,6 +266,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
             with get_connection() as db:
                 courses = []
                 favorite_ids = {item["id"] for item in get_favorites(db, student["id"])}
+                enrolled_ids = {row[0] for row in db.execute(
+                    "SELECT course_id FROM enrollments WHERE student_id=?", (student["id"],)
+                )}
                 completed_ids = {
                     row[0] for row in db.execute(
                         "SELECT lesson_id FROM progress WHERE student_id = ?",
@@ -302,6 +311,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
                     percentage = round(100 * completed / total, 2) if total else 0
                     courses.append({
+                        "enrolled": cid in enrolled_ids,
                         "is_favorite": cid in favorite_ids,
                         "total_lessons": total,
                         "completed_lessons": completed,
@@ -407,6 +417,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+
+        if handle_enrollment_request(self, get_connection):
+            return
 
         # Save or update lesson notes
         if path == "/api/lesson-notes":

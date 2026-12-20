@@ -142,3 +142,18 @@ body.courses-page {
     .courses-page .courses-free { font-size: 14px; padding: 4px 8px; }
     .courses-page .courses-chapter-heading, .courses-page .courses-lesson { font-size: 16px; padding: 14px; }
 }
+
+/* Member 4 Phase 2 enrollment. */
+.courses-page .courses-enrollment-actions {
+    display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;
+}
+.courses-page .courses-enroll {
+    font:inherit;font-weight:bold;cursor:pointer;border:1px solid #18685D;
+    border-radius:8px;padding:9px 15px;background:#fff;color:#18685D;
+}
+.courses-page .courses-enroll {
+    background:#18685D;color:#fff;
+}
+.courses-page .courses-enroll:disabled {background:#EDF4F3;color:#18685D;cursor:default;opacity:1;}
+.courses-page #enroll-message {color:#18685D;margin:8px 0;}
+.courses-page #enroll-message:empty {display:none;}

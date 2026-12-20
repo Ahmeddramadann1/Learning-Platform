@@ -3,6 +3,56 @@ const statusText = document.getElementById('course-status');
 const searchForm = document.getElementById('course-search');
 const searchInput = document.getElementById('search-input');
 let courses = [];
+const offline = window.location.protocol === 'file:';
+const enrollStorageKey = 'learning-platform-team-enrollment-v1';
+const enrollmentMessage = document.getElementById('enroll-message');
+let localEnrollments = [];
+let localStorageAvailable = true;
+const pendingEnrollments = new Set();
+try {
+    if (offline) {
+        const stored = JSON.parse(localStorage.getItem(enrollStorageKey) || '[]');
+        if (Array.isArray(stored)) localEnrollments = stored.filter(Number.isInteger);
+    }
+} catch { localStorageAvailable = false; }
+
+async function enrollCourse(course) {
+    if (course.enrolled || pendingEnrollments.has(course.id)) return;
+    pendingEnrollments.add(course.id);
+    searchCourses();
+    enrollmentMessage.textContent = '';
+    try {
+        if (offline) {
+            localEnrollments = [...new Set([...localEnrollments, course.id])];
+            try { localStorage.setItem(enrollStorageKey, JSON.stringify(localEnrollments)); }
+            catch { localStorageAvailable = false; }
+        } else {
+            const response = await fetch('/api/enrollments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify({course_id: course.id})
+            });
+            if (response.status === 401) {
+                location.assign('/login.html');
+                return;
+            }
+            const data = await response.json();
+            if (!response.ok && !(response.status === 409 && data.code === 'already_enrolled')) {
+                throw new Error(data.error || 'تعذر التسجيل.');
+            }
+        }
+        course.enrolled = true;
+        enrollmentMessage.textContent = offline && !localStorageAvailable
+            ? 'تم التسجيل للتجربة الحالية؛ التخزين المحلي غير متاح.'
+            : 'تم التسجيل في الكورس بنجاح.';
+    } catch (error) {
+        enrollmentMessage.textContent = error.message || 'تعذر التسجيل.';
+    } finally {
+        pendingEnrollments.delete(course.id);
+        searchCourses();
+    }
+}
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -98,6 +148,14 @@ function renderCourses(items) {
             heading.append(favoriteButton(course));
         }
         card.append(heading);
+        const actions = element('div', 'courses-enrollment-actions');
+        const enroll = element('button', 'courses-enroll',
+            course.enrolled ? 'تم التسجيل ✓' : pendingEnrollments.has(course.id) ? 'جاري التسجيل...' : 'التسجيل في الكورس');
+        enroll.type = 'button';
+        enroll.disabled = course.enrolled || pendingEnrollments.has(course.id);
+        enroll.addEventListener('click', () => enrollCourse(course));
+        actions.append(enroll);
+        card.append(actions);
         if (Number.isFinite(course.progress_percent)) {
             card.append(courseProgress(course));
         }
@@ -207,10 +265,9 @@ const demoCourses = [
     }
 ];
 
-if (window.location.protocol === 'file:' ||
-    new URLSearchParams(window.location.search).get('demo') === '1') {
-    courses = demoCourses;
-    renderCourses(courses);
+if (offline) {
+    courses = demoCourses.map(course => ({...course, enrolled: localEnrollments.includes(course.id)}));
+    searchCourses();
 } else {
     loadCourses();
     // Refresh progress when Back restores a cached page after a lesson.
