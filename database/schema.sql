@@ -26,6 +26,20 @@ CREATE TABLE IF NOT EXISTS lessons (
     FOREIGN KEY (chapter_id) REFERENCES chapters(id)
 );
 
+CREATE TABLE IF NOT EXISTS lesson_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL,
+    lesson_id INTEGER NOT NULL,
+    note_text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (student_id, lesson_id),
+    FOREIGN KEY (student_id)
+        REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (lesson_id)
+        REFERENCES lessons(id) ON DELETE CASCADE
+);
+
 BEGIN;
 
 INSERT INTO courses (title)
@@ -65,4 +79,5 @@ WHERE title = 'Variables in Python'
       WHERE courses.title = 'Introduction to Programming'
         AND chapters.title = 'Python Basics'
   );
+
 COMMIT;
