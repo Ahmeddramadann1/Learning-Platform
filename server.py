@@ -28,6 +28,7 @@ PUBLIC_FILES = {
     "/style.css",
     "/courses.css",
     "/lesson.css",
+    "/dashboard.css",
     "/lesson-progress.js",
     "/videos/python-variables-preview.png",
 }
@@ -105,6 +106,42 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def show_dashboard(self, student, courses):
+        page = Path("dashboard.html").read_text(encoding="utf-8-sig")
+        cards = []
+        finished = 0
+        lessons = 0
+
+        for course in courses:
+            title = escape(course["title"])
+            total = course["total_lessons"]
+            done = course["completed_lessons"]
+            percent = f'{course["progress_percent"]:g}'
+            lessons += done
+            if total > 0 and done == total:
+                finished += 1
+
+            summary = f"{done} of {total} lessons completed" if total else "No lessons yet"
+            cards.append(f"""
+            <div class="course-card">
+                <h3>{title}</h3>
+                <p>{summary}</p>
+                <div class="progress-bar" role="progressbar"
+                     aria-label="{title}" aria-valuenow="{percent}">
+                    <div class="progress" style="width: {percent}%;"></div>
+                </div>
+                <p>{percent}% Completed</p>
+                <a href="courses.html">View Courses</a>
+            </div>""")
+
+        name = student.get("name") or ""
+        page = page.replace("{{TOTAL}}", str(len(courses)))
+        page = page.replace("{{FINISHED}}", str(finished))
+        page = page.replace("{{LESSONS}}", str(lessons))
+        page = page.replace("{{STUDENT}}", ", " + escape(name) if name else "")
+        page = page.replace("{{CARDS}}", "".join(cards) or "<p>No courses available.</p>")
+        self.reply(page, "text/html")
+
     def do_GET(self):
         url = urlsplit(self.path)
         path = url.path
@@ -125,7 +162,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
             return
 
         # Protect pages and data that require login
-        if path in {"/courses.html", "/lesson.html", "/api/courses"}:
+        if path in {"/dashboard.html", "/courses.html", "/lesson.html", "/api/courses"}:
             student = self.get_current_student()
 
             if student is None:
@@ -139,8 +176,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     self.redirect_to_login()
                 return
 
-        # Get courses from the database
-        if path == "/api/courses":
+        # Use the same progress data for the dashboard and course list.
+        if path in {"/api/courses", "/dashboard.html"}:
             with get_connection() as db:
                 courses = []
                 completed_ids = {
@@ -193,7 +230,10 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                         "chapters": chapters
                     })
 
-            self.reply(json.dumps(courses), "application/json")
+            if path == "/dashboard.html":
+                self.show_dashboard(student, courses)
+            else:
+                self.reply(json.dumps(courses), "application/json")
             return
 
         # Open a lesson
@@ -264,7 +304,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         path = urlsplit(self.path).path
 
-        if path == "/courses.html":
+        if path in {"/courses.html", "/dashboard.html"}:
             if self.get_current_student() is None:
                 self.send_response(401)
                 self.end_headers()
@@ -441,7 +481,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         path = urlsplit(self.path).path
 
-        if path == "/courses.html":
+        if path in {"/courses.html", "/dashboard.html"}:
             if self.get_current_student() is None:
                 self.send_response(401)
                 self.end_headers()
