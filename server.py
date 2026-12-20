@@ -34,6 +34,8 @@ PUBLIC_FILES = {
     "/profile.css",
     "/profile.js",
     "/lesson-progress.js",
+    "/js/course-utils.js",
+    "/js/course-store.js",
     "/videos/python-variables-preview.png",
 }
 
@@ -298,7 +300,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                             "id": chid,
                             "title": chapter,
                             "lessons": [
-                                {"id": i, "title": t}
+                                {"id": i, "title": t, "completed": i in completed_ids}
                                 for i, t in rows
                             ]
                         })
