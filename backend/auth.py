@@ -158,3 +158,58 @@ def login_user(email, password):
 
 
 
+
+# Change the password of an existing student
+def change_password(student_id, old_password, new_password, confirm_password):
+
+    if not old_password or not new_password or not confirm_password:
+        return False, "All fields are required"
+
+    if len(new_password) < 8:
+        return False, "New password must be at least 8 characters"
+
+    if new_password != confirm_password:
+        return False, "New passwords do not match"
+
+    if old_password == new_password:
+        return False, "New password must be different from old password"
+
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT password_hash
+                FROM students
+                WHERE id = ?
+                """,
+                (student_id,)
+            )
+
+            student = cursor.fetchone()
+
+            if student is None:
+                return False, "Student account not found"
+
+            stored_hash = student[0]
+
+            if not verify_password(old_password, stored_hash):
+                return False, "Old password is incorrect"
+
+            new_hash = hash_password(new_password)
+
+            cursor.execute(
+                """
+                UPDATE students
+                SET password_hash = ?
+                WHERE id = ?
+                """,
+                (new_hash, student_id)
+            )
+
+        return True, "Password changed successfully"
+
+    except sqlite3.OperationalError:
+        return False, "Database error while changing password"
+
