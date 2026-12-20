@@ -30,3 +30,9 @@ HTML, CSS, JavaScript, Python and SQLite.
 
 ## Live Deployment
 Deployment URL to be added after verification.
+
+## UML Diagrams
+- [Use Case Diagram](docs/Use_Case_Diagram.md)
+- [Class Diagram](docs/Class_Diagram.md)
+- [Sequence Diagrams](docs/Sequence_Diagram.md)
+- [Activity Diagram](Activity-Diagram.md)
