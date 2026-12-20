@@ -158,5 +158,13 @@ body.courses-page {
 .courses-page #enroll-message {color:#18685D;margin:8px 0;}
 .courses-page #enroll-message:empty {display:none;}
 
+.courses-page .courses-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;margin-bottom:16px;align-items:end}
+.courses-page .courses-filters label {font-weight:bold}
+.courses-page .courses-filters select {width:100%;display:block;padding:10px;border:1px solid #94AAA7;background:white;border-radius:8px;font:inherit;color:#173C3C}
+.courses-page .courses-filters button {font:inherit;color:#18685D;padding:10px;border:1px solid #94AAA7;background:white;border-radius:8px;cursor:pointer}
+.courses-page .course-metadata,.courses-page #result-count {color:#486562;font-size:14px;margin:8px 0}
+@media(max-width:700px){.courses-page .courses-filters {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.courses-page .courses-filters {grid-template-columns:1fr}}
+
 .courses-page .courses-unenroll {font:inherit;font-weight:bold;color:#A12626;border:1px solid #A12626;background:#fff;border-radius:8px;padding:9px 15px;cursor:pointer;}
 .courses-page .courses-unenroll:hover:not(:disabled) {background:#FBECEC;}

@@ -15,7 +15,7 @@ from backend.auth import (
 )
 
 
-from backend.course_management import handle_enrollment_request
+from backend.course_management import handle_enrollment_request, ensure_course_metadata
 
 
 # Session storage
@@ -276,8 +276,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     )
                 }
 
-                for cid, title in db.execute(
-                    "SELECT id, title FROM courses ORDER BY id"
+                for cid, title, description, category, level in db.execute(
+                    "SELECT id, title, description, category, level FROM courses ORDER BY id"
                 ):
                     if path == "/api/my-courses" and cid not in enrolled_ids:
                         continue
@@ -320,6 +320,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                         "progress_percent": percentage,
                         "id": cid,
                         "title": title,
+                        "description": description or "",
+                        "category": category or "uncategorized",
+                        "level": level or "unspecified",
                         "chapters": chapters
                     })
 
@@ -712,6 +715,7 @@ if __name__ == "__main__":
                 encoding="utf-8-sig"
             )
         )
+        ensure_course_metadata(db)
 
     try:
         server = ThreadingHTTPServer(

@@ -21,6 +21,22 @@
                    aria-label="ابحث عن كورس">
             <button type="submit">بحث</button>
         </form>
+        <div class="courses-filters">
+            <label>المجال
+                <select id="category-filter"><option value="">كل المجالات</option></select>
+            </label>
+            <label>المستوى
+                <select id="level-filter">
+                    <option value="">كل المستويات</option>
+                    <option value="beginner">مبتدئ</option>
+                    <option value="intermediate">متوسط</option>
+                    <option value="advanced">متقدم</option>
+                    <option value="unspecified">غير محدد</option>
+                </select>
+            </label>
+            <button id="reset-filters" type="button">مسح الفلاتر</button>
+        </div>
+        <p id="result-count" aria-live="polite"></p>
         <p id="course-status" role="status" aria-live="polite"></p>
         <section id="course-list" aria-label="قائمة الكورسات"></section>
     </main>

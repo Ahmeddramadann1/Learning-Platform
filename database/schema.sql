@@ -8,7 +8,10 @@ CREATE TABLE IF NOT EXISTS students (
 
 CREATE TABLE IF NOT EXISTS courses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'uncategorized',
+    level TEXT NOT NULL DEFAULT 'unspecified'
 );
 
 CREATE TABLE IF NOT EXISTS chapters (

@@ -81,3 +81,23 @@ def handle_enrollment_request(handler, connect):
     except sqlite3.Error:
         reply(handler, 500, {"error": "تعذر الاتصال بقاعدة البيانات."})
     return True
+
+
+def ensure_course_metadata(db):
+    """Extend the existing courses table idempotently, without dropping records."""
+    columns = {row[1] for row in db.execute("PRAGMA table_info(courses)")}
+    for name, definition in (
+        ("description", "TEXT NOT NULL DEFAULT ''"),
+        ("category", "TEXT NOT NULL DEFAULT 'uncategorized'"),
+        ("level", "TEXT NOT NULL DEFAULT 'unspecified'"),
+    ):
+        if name not in columns:
+            db.execute(f"ALTER TABLE courses ADD COLUMN {name} {definition}")
+    # Only fill missing fields for the team's known seed course, preserve existing custom metadata.
+    db.execute("""
+        UPDATE courses SET
+            description=CASE WHEN description='' OR description IS NULL THEN ? ELSE description END,
+            category=CASE WHEN category='uncategorized' OR category IS NULL THEN 'programming' ELSE category END,
+            level=CASE WHEN level='unspecified' OR level IS NULL THEN 'beginner' ELSE level END
+        WHERE title='Introduction to Programming'
+    """, ("تعلم أساسيات البرمجة والمتغيرات باستخدام Python.",))

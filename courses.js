@@ -12,6 +12,22 @@ const myTab = document.getElementById('my-tab');
 let localEnrollments = [];
 let localStorageAvailable = true;
 const pendingEnrollments = new Set();
+const categoryFilter = document.getElementById('category-filter');
+const levelFilter = document.getElementById('level-filter');
+const categories = {programming:'البرمجة',web:'تطوير المواقع',data:'تحليل البيانات',uncategorized:'غير مصنف'};
+const levels = {beginner:'مبتدئ',intermediate:'متوسط',advanced:'متقدم',unspecified:'غير محدد'};
+function fillCategories() {
+    const previous = categoryFilter.value;
+    categoryFilter.replaceChildren(new Option('كل المجالات',''));
+    const values = [...new Set(courses.map(c => c.category || 'uncategorized'))];
+    values.forEach(value => categoryFilter.append(new Option(categories[value] || value,value)));
+    if (values.includes(previous)) categoryFilter.value = previous;
+}
+[categoryFilter, levelFilter].forEach(node => node.addEventListener('change', searchCourses));
+document.getElementById('reset-filters').addEventListener('click', () => {
+    searchInput.value = categoryFilter.value = levelFilter.value = '';
+    searchCourses();
+});
 try {
     if (offline) {
         const stored = JSON.parse(localStorage.getItem(enrollStorageKey) || '[]');
@@ -182,6 +198,7 @@ function favoriteButton(course) {
 
 function renderCourses(items) {
     courseList.replaceChildren();
+    document.getElementById('result-count').textContent = items.length + ' كورسات';
     document.getElementById('my-count').textContent = courses.filter(c => c.enrolled).length;
     statusText.textContent = items.length ? '' : (
         myCoursesOnly && !courses.some(c => c.enrolled)
@@ -198,6 +215,11 @@ function renderCourses(items) {
             heading.append(favoriteButton(course));
         }
         card.append(heading);
+        const metadata = element('p', 'course-metadata',
+            (categories[course.category] || course.category || 'غير مصنف') + ' · ' +
+            (levels[course.level] || course.level || 'غير محدد'));
+        card.append(metadata);
+        if (course.description) card.append(element('p','course-metadata',course.description));
         const actions = element('div', 'courses-enrollment-actions');
         const enroll = element('button', 'courses-enroll',
             course.enrolled ? 'تم التسجيل ✓' : pendingEnrollments.has(course.id) ? 'جاري التسجيل...' : 'التسجيل في الكورس');
@@ -250,7 +272,7 @@ function renderCourses(items) {
 }
 
 function normalize(text) {
-    return text.toLowerCase().trim()
+    return String(text ?? '').toLowerCase().trim()
         .replace(/[أإآ]/g, 'ا')
         .replace(/[\u064B-\u065F\u0670]/g, '');
 }
@@ -258,13 +280,12 @@ function normalize(text) {
 function searchCourses() {
     const keyword = normalize(searchInput.value);
     const results = courses.filter(course =>
-        (!myCoursesOnly || course.enrolled) && (normalize(course.title).includes(keyword) ||
-        course.chapters.some(chapter =>
-            normalize(chapter.title).includes(keyword) ||
-            chapter.lessons.some(lesson =>
-                normalize(lesson.title).includes(keyword)
-            )
-        ))
+        (!myCoursesOnly || course.enrolled) &&
+        (!categoryFilter.value || (course.category || 'uncategorized') === categoryFilter.value) &&
+        (!levelFilter.value || (course.level || 'unspecified') === levelFilter.value) &&
+        [course.title, course.description, categories[course.category],
+         ...course.chapters.flatMap(ch => [ch.title, ...ch.lessons.map(l => l.title)])]
+            .some(value => normalize(value).includes(keyword))
     );
     renderCourses(results);
 }
@@ -284,6 +305,7 @@ async function loadCourses() {
         const response = await fetch('/api/courses');
         if (!response.ok) throw new Error('Could not load courses');
         courses = await response.json();
+        fillCategories();
         setView(new URLSearchParams(window.location.search).get('view') === 'my' || myCoursesOnly);
         searchInput.disabled = false;
         searchForm.querySelector('button').disabled = false;
@@ -297,7 +319,7 @@ async function loadCourses() {
 const demoCourses = [
     {
         id: 1,
-        title: "مقدمة في البرمجة",
+        title: "مقدمة في البرمجة", category: "programming", level: "beginner", description: "تعلم أساسيات البرمجة باستخدام بايثون.",
         chapters: [{
             id: 1,
             title: "أساسيات بايثون",
@@ -306,7 +328,7 @@ const demoCourses = [
     },
     {
         id: 2,
-        title: "تصميم المواقع HTML و CSS",
+        title: "تصميم المواقع HTML و CSS", category: "web", level: "beginner", description: "تعلم هيكل صفحات الويب وتصميمها.",
         chapters: [{
             id: 2,
             title: "أساسيات HTML",
@@ -315,7 +337,7 @@ const demoCourses = [
     },
     {
         id: 3,
-        title: "تحليل البيانات",
+        title: "تحليل البيانات", category: "data", level: "intermediate", description: "مقدمة في أنواع البيانات وتنظيفها.",
         chapters: [{
             id: 3,
             title: "مقدمة في تحليل البيانات",
@@ -326,6 +348,7 @@ const demoCourses = [
 
 if (offline) {
     courses = demoCourses.map(course => ({...course, enrolled: localEnrollments.includes(course.id)}));
+    fillCategories();
     setView(new URLSearchParams(window.location.search).get('view') === 'my');
 } else {
     loadCourses();
