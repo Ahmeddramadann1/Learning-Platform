@@ -24,57 +24,33 @@
     <main class="dashboard-container">
 
         <section class="welcome-section">
-            <h1>Welcome Back, Menna!</h1>
+            <h1>Welcome back{{STUDENT}}!</h1>
             <p>Continue learning and achieve your goals.</p>
         </section>
 
         <section class="dashboard-stats">
 
             <div class="stat-card">
-                <h3>My Courses</h3>
-                <p>3</p>
+                <h3>Available Courses</h3>
+                <p>{{TOTAL}}</p>
             </div>
 
             <div class="stat-card">
                 <h3>Completed Courses</h3>
-                <p>1</p>
+                <p>{{FINISHED}}</p>
             </div>
 
             <div class="stat-card">
-                <h3>Learning Hours</h3>
-                <p>12</p>
+                <h3>Completed Lessons</h3>
+                <p>{{LESSONS}}</p>
             </div>
 
         </section>
 
         <section class="courses-section">
 
-            <h2>My Courses</h2>
-
-            <div class="course-card">
-                <h3>Introduction to Programming</h3>
-                <p>Learn the basics of programming.</p>
-
-                <div class="progress-bar">
-                    <div class="progress" style="width: 65%;"></div>
-                </div>
-
-                <p>65% Completed</p>
-                <a href="courses.html">Continue Learning</a>
-            </div>
-
-            <div class="course-card">
-                <h3>Web Development</h3>
-                <p>Learn HTML, CSS and JavaScript.</p>
-
-                <div class="progress-bar">
-                    <div class="progress" style="width: 40%;"></div>
-                </div>
-
-                <p>40% Completed</p>
-                <a href="courses.html">Continue Learning</a>
-            </div>
-
+            <h2>Course Progress</h2>
+            {{CARDS}}
         </section>
 
         <section class="favorites-section">

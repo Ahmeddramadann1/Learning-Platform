@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS lessons (
     FOREIGN KEY (chapter_id) REFERENCES chapters(id)
 );
 
+CREATE TABLE IF NOT EXISTS progress (
+    student_id INTEGER NOT NULL,
+    lesson_id INTEGER NOT NULL,
+    completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (student_id, lesson_id),
+
+    FOREIGN KEY (student_id) REFERENCES students(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (lesson_id) REFERENCES lessons(id)
+        ON DELETE CASCADE );
 CREATE TABLE IF NOT EXISTS lesson_notes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     student_id INTEGER NOT NULL,

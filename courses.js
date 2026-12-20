@@ -11,6 +11,27 @@ function element(tag, className, text) {
     return node;
 }
 
+function courseProgress(course) {
+    const box = element('div', 'course-progress');
+    box.style.cssText = 'margin: 0 4% 18px; color: #18685D;';
+
+    const label = element('div', 'progress-label');
+    label.style.cssText = 'display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;';
+    const count = course.completed_lessons + ' من ' + course.total_lessons;
+    const text = course.total_lessons ? 'الدروس المكتملة: ' + count : 'لا توجد دروس بعد';
+    const percent = element('strong', '', course.progress_percent + '%');
+    percent.dir = 'ltr';
+    label.append(element('span', '', text), percent);
+
+    const bar = element('progress', 'progress-bar');
+    bar.max = 100;
+    bar.value = course.progress_percent;
+    bar.setAttribute('aria-label', 'نسبة إنجاز كورس ' + course.title);
+    bar.style.cssText = 'display: block; width: 100%; height: 16px; margin-top: 6px; accent-color: #18685D;';
+    box.append(label, bar);
+    return box;
+}
+
 function renderCourses(items) {
     courseList.replaceChildren();
     statusText.textContent = items.length ? '' : 'لا توجد كورسات مطابقة للبحث';
@@ -23,6 +44,9 @@ function renderCourses(items) {
         heading.append(element('span', 'courses-course-title', course.title));
         heading.append(element('span', 'courses-free', 'مجاني'));
         card.append(heading);
+        if (Number.isFinite(course.progress_percent)) {
+            card.append(courseProgress(course));
+        }
 
         const chapters = element('div', 'courses-chapters');
         if (!course.chapters.length) {
@@ -89,7 +113,7 @@ async function loadCourses() {
         const response = await fetch('/api/courses');
         if (!response.ok) throw new Error('Could not load courses');
         courses = await response.json();
-        renderCourses(courses);
+        searchCourses();
         searchInput.disabled = false;
         searchForm.querySelector('button').disabled = false;
     } catch (error) {
@@ -135,4 +159,8 @@ if (window.location.protocol === 'file:' ||
     renderCourses(courses);
 } else {
     loadCourses();
+    // Refresh progress when Back restores a cached page after a lesson.
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) loadCourses();
+    });
 }
