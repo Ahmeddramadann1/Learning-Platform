@@ -35,6 +35,16 @@ PUBLIC_FILES = {
 }
 
 
+def get_favorites(db, student_id):
+    rows = db.execute(
+        "SELECT c.id, c.title FROM favorites f "
+        "JOIN courses c ON c.id = f.course_id "
+        "WHERE f.student_id = ? ORDER BY f.added_at DESC, c.id",
+        (student_id,)
+    )
+    return [{"id": cid, "title": title} for cid, title in rows]
+
+
 class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
     def get_current_student(self):
@@ -183,7 +193,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         # Protect pages and data that require login
         if path in {
             "/dashboard.html", "/courses.html", "/lesson.html", "/api/courses",
-            "/api/lesson-notes", "/materials.html", "/profile.html"
+            "/api/favorites", "/api/lesson-notes", "/materials.html", "/profile.html"
         }:
             student = self.get_current_student()
 
@@ -197,6 +207,12 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                 else:
                     self.redirect_to_login()
                 return
+
+        if path == "/api/favorites":
+            with get_connection() as db:
+                favorites = get_favorites(db, student["id"])
+            self.reply(json.dumps(favorites), "application/json")
+            return
 
         if path == "/api/lesson-notes":
             lesson_id = parse_qs(url.query).get("lesson_id", [""])[0]
@@ -243,6 +259,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         if path in {"/api/courses", "/dashboard.html"}:
             with get_connection() as db:
                 courses = []
+                favorite_ids = {item["id"] for item in get_favorites(db, student["id"])}
                 completed_ids = {
                     row[0] for row in db.execute(
                         "SELECT lesson_id FROM progress WHERE student_id = ?",
@@ -285,6 +302,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
                     percentage = round(100 * completed / total, 2) if total else 0
                     courses.append({
+                        "is_favorite": cid in favorite_ids,
                         "total_lessons": total,
                         "completed_lessons": completed,
                         "progress_percent": percentage,
