@@ -173,8 +173,8 @@ body.courses-page { margin:0; padding:0; display:block; min-height:100vh; backgr
 .courses-page .team-link:hover {background:#EDF4F3}
 .courses-page .favorite-button {border:1px solid #B8D3CD;background:#fff;color:#18685D;border-radius:9px;width:38px;height:38px;font:22px Arial;flex-shrink:0}
 .courses-page .favorite-button[aria-pressed=true] {color:#A12626;background:#FFF0F2;border-color:#F6C6D0}
-=======
-﻿
+
+
 /* ===== General Styles ===== */
 
 * {
