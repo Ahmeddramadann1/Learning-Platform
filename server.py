@@ -506,8 +506,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
             return
 
-        # Add a course to the signed-in student's favorites.
-        if path == "/api/favorites/add":
+        # Update only the signed-in student's favorites.
+        if path in {"/api/favorites/add", "/api/favorites/remove"}:
             student = self.get_current_student()
             if student is None:
                 self.reply(json.dumps({"error": "Login required"}), "application/json", 401)
@@ -529,11 +529,17 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     self.reply(json.dumps({"error": "Course not found"}), "application/json", 404)
                     return
 
-                db.execute(
-                    "INSERT INTO favorites (student_id, course_id) VALUES (?, ?) "
-                    "ON CONFLICT(student_id, course_id) DO NOTHING",
-                    (student["id"], course_id)
-                )
+                if path == "/api/favorites/remove":
+                    db.execute(
+                        "DELETE FROM favorites WHERE student_id = ? AND course_id = ?",
+                        (student["id"], course_id)
+                    )
+                else:
+                    db.execute(
+                        "INSERT INTO favorites (student_id, course_id) VALUES (?, ?) "
+                        "ON CONFLICT(student_id, course_id) DO NOTHING",
+                        (student["id"], course_id)
+                    )
 
             self.reply(json.dumps({"success": True, "course_id": course_id}), "application/json")
             return
