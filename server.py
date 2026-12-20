@@ -472,6 +472,38 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
             return
 
+        # Mark one lesson as complete for the signed-in student.
+        if path == "/api/progress/complete":
+            student = self.get_current_student()
+            if student is None:
+                self.reply(json.dumps({"error": "Login required"}), "application/json", 401)
+                return
+
+            lesson_id = data.get("lesson_id", [""])[0]
+            if not (1 <= len(lesson_id) <= 19 and lesson_id.isascii()
+                    and lesson_id.isdigit() and 0 < int(lesson_id) < 2**63):
+                self.reply(json.dumps({"error": "Invalid lesson ID"}), "application/json", 400)
+                return
+
+            lesson_id = int(lesson_id)
+            with get_connection() as db:
+                db.execute("PRAGMA foreign_keys = ON")
+                lesson = db.execute(
+                    "SELECT id FROM lessons WHERE id = ?", (lesson_id,)
+                ).fetchone()
+                if lesson is None:
+                    self.reply(json.dumps({"error": "Lesson not found"}), "application/json", 404)
+                    return
+
+                db.execute(
+                    "INSERT INTO progress (student_id, lesson_id) VALUES (?, ?) "
+                    "ON CONFLICT(student_id, lesson_id) DO NOTHING",
+                    (student["id"], lesson_id)
+                )
+
+            self.reply(json.dumps({"success": True, "lesson_id": lesson_id}), "application/json")
+            return
+
         # Change password
         if path == "/change-password":
             student = self.get_current_student()
