@@ -42,6 +42,8 @@
             notice.hidden=false;
             notice.textContent='وضع تجربة محلية — بيانات ودرجات تجريبية فقط.'+
                 (S.snapshot().storageAvailable?'':' التخزين المحلي غير متاح؛ قد لا تُحفظ التغييرات بعد إغلاق الصفحة.');
+        } else if(document.body.dataset.preview==='true') {
+            notice.hidden=false;notice.textContent='تجربة Python + SQLite محلية — حساب تجريبي وصلاحيات اختبارية؛ ليست حسابات أو درجات حقيقية.';
         } else if(learning.unavailable||!learning.progress_available) {
             notice.hidden=false;notice.textContent='خدمة التقدم أو الاختبارات لم تُربط بعد؛ الاختبارات لن تُفتح حتى تكتمل عملية الربط.';
         } else notice.hidden=true;
@@ -57,15 +59,12 @@
         icon.dataset.category=c.category;icon.setAttribute('aria-hidden','true');
         const tags=U.el('div','card-tags');
         tags.append(U.el('span','tag',categories[c.category]||c.category),U.el('span','tag',levels[c.level]||c.level),U.el('span','tag free','مجاني'));
-        const favorite=U.button(c.is_favorite?'♥':'♡','favorite-button',()=>mutateFavorite(c),pending.has('favorite'+c.id));
-        favorite.setAttribute('aria-label',c.is_favorite?'إزالة من المفضلة':'إضافة إلى المفضلة');
-        favorite.setAttribute('aria-pressed',String(!!c.is_favorite));
-        top.append(icon,tags,favorite);
+        top.append(icon,tags);
         const metrics=U.el('div','course-metrics');
         metrics.append(metric('فصول',c.chapters.length),metric('دروس',progress.total),
                        metric('اختبارات',c.chapters.filter(ch=>quizzes.has(ch.id)).length));
         main.append(top,U.el('h3','',c.title),U.el('p','course-description',c.description||'لا يوجد وصف للكورس حاليًا.'),metrics);
-        if(progress.total&&learning.progress_available) {
+        if(c.enrolled&&learning.progress_available) {
             const p=U.el('div','course-progress'),row=U.el('div','progress-label');
             row.append(U.el('span','',progress.count+' من '+progress.total+' دروس مكتملة'),U.el('strong','',progress.percent+'%'));
             const bar=U.el('progress');bar.max=100;bar.value=progress.percent;bar.setAttribute('aria-label','نسبة إكمال الدروس');
@@ -96,8 +95,10 @@
                 const row=U.el('div','lesson-row'),link=U.el('a','',lesson.title);
                 link.href=(S.snapshot().offline?'demo/lesson.html?id=':'lesson.html?id=')+encodeURIComponent(lesson.id);
                 row.append(link);
-                if(complete.has(lesson.id))row.append(U.el('span','lesson-done','✓ مكتمل'));
-                else if(c.enrolled&&learning.can_mark_complete)row.append(U.button('إكمال الدرس','small-button',()=>markComplete(lesson.id),pending.has('lesson'+lesson.id)));
+                if(c.enrolled&&learning.progress_available) {
+                    if(complete.has(lesson.id))row.append(U.el('span','lesson-done','✓ مكتمل'));
+                    else if(learning.can_mark_complete) row.append(U.button('إكمال الدرس','small-button',()=>markComplete(lesson.id),pending.has('lesson'+lesson.id)));
+                }
                 section.append(row);
             }
             const quiz=quizzes.get(ch.id);
@@ -188,15 +189,8 @@
         try {
             await S.enroll(id,remove);
             if(!remove)openCourses.add(id);
-            U.status(message,remove?'تم إلغاء التسجيل. درجاتك وتقدمك ومفضلتك محفوظة.':'تم التسجيل بنجاح. يمكنك الآن بدء الدروس والاختبارات.');
+            U.status(message,remove?'تم إلغاء التسجيل. درجاتك محفوظة.':'تم التسجيل بنجاح. يمكنك الآن بدء الدروس والاختبارات.');
         } catch(error) {U.status(message,error.message,true);}
-        finally{pending.delete(key);render();}
-    }
-    async function mutateFavorite(c) {
-        const key='favorite'+c.id;if(pending.has(key))return;
-        pending.add(key);U.status(message,'');render();
-        try {await S.favorite(c.id,c.is_favorite);U.status(message,c.is_favorite?'تمت الإزالة من المفضلة.':'تمت الإضافة للمفضلة.');}
-        catch(e){U.status(message,e.message,true);}
         finally{pending.delete(key);render();}
     }
     async function markComplete(id) {
@@ -231,6 +225,5 @@
             $('course-status').textContent=err.status===401?'سجّل الدخول أولًا.':err.message||'تعذر تحميل الكورسات.';
         }
     }
-    window.addEventListener('pageshow',event=>{if(event.persisted&&ready&&!S.snapshot().offline)refresh().catch(e=>U.status(message,e.message,true));});
     boot();
 })();
