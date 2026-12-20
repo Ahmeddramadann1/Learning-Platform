@@ -506,6 +506,38 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
             return
 
+        # Add a course to the signed-in student's favorites.
+        if path == "/api/favorites/add":
+            student = self.get_current_student()
+            if student is None:
+                self.reply(json.dumps({"error": "Login required"}), "application/json", 401)
+                return
+
+            course_id = data.get("course_id", [""])[0]
+            if not (1 <= len(course_id) <= 19 and course_id.isascii()
+                    and course_id.isdigit() and 0 < int(course_id) < 2**63):
+                self.reply(json.dumps({"error": "Invalid course ID"}), "application/json", 400)
+                return
+
+            course_id = int(course_id)
+            with get_connection() as db:
+                db.execute("PRAGMA foreign_keys = ON")
+                course = db.execute(
+                    "SELECT id FROM courses WHERE id = ?", (course_id,)
+                ).fetchone()
+                if course is None:
+                    self.reply(json.dumps({"error": "Course not found"}), "application/json", 404)
+                    return
+
+                db.execute(
+                    "INSERT INTO favorites (student_id, course_id) VALUES (?, ?) "
+                    "ON CONFLICT(student_id, course_id) DO NOTHING",
+                    (student["id"], course_id)
+                )
+
+            self.reply(json.dumps({"success": True, "course_id": course_id}), "application/json")
+            return
+
         # Mark one lesson as complete for the signed-in student.
         if path == "/api/progress/complete":
             student = self.get_current_student()
