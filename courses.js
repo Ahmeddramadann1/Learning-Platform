@@ -32,6 +32,57 @@ function courseProgress(course) {
     return box;
 }
 
+function favoriteButton(course) {
+    const button = element('button', 'course-favorite');
+    button.type = 'button';
+    button.style.cssText = 'flex:0 0 44px; height:44px; border-radius:50%; cursor:pointer; font:26px Arial; padding:0;';
+    button.setAttribute('aria-label', 'المفضلة: ' + course.title);
+
+    function update() {
+        const saved = course.is_favorite;
+        button.textContent = saved ? '♥' : '♡';
+        button.title = saved ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة';
+        button.setAttribute('aria-pressed', String(saved));
+        button.style.background = saved ? '#FFF0F2' : '#F4FAF9';
+        button.style.color = saved ? '#B52247' : '#18685D';
+        button.style.border = saved ? '1px solid #F6C6D0' : '1px solid #C6DFDA';
+        button.disabled = Boolean(course.savingFavorite);
+    }
+
+    button.addEventListener('click', async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (course.savingFavorite) return;
+        course.savingFavorite = true;
+        update();
+        statusText.textContent = '';
+        const add = !course.is_favorite;
+        try {
+            const response = await fetch('/api/favorites/' + (add ? 'add' : 'remove'), {
+                method: 'POST',
+                body: new URLSearchParams({course_id: course.id})
+            });
+            if (response.status === 401) {
+                window.location.assign('/login.html');
+                return;
+            }
+            if (!response.ok || !(await response.json()).success) {
+                throw new Error('Favorite update failed');
+            }
+            course.is_favorite = add;
+        } catch (error) {
+            statusText.textContent = 'تعذر تحديث المفضلة. حاول مرة أخرى.';
+        } finally {
+            course.savingFavorite = false;
+            // Search can replace the card while the request is in progress.
+            if (button.isConnected) update();
+            else searchCourses();
+        }
+    });
+    update();
+    return button;
+}
+
 function renderCourses(items) {
     courseList.replaceChildren();
     statusText.textContent = items.length ? '' : 'لا توجد كورسات مطابقة للبحث';
@@ -43,6 +94,9 @@ function renderCourses(items) {
         heading.append(element('span', 'courses-arrow'));
         heading.append(element('span', 'courses-course-title', course.title));
         heading.append(element('span', 'courses-free', 'مجاني'));
+        if (typeof course.is_favorite === 'boolean') {
+            heading.append(favoriteButton(course));
+        }
         card.append(heading);
         if (Number.isFinite(course.progress_percent)) {
             card.append(courseProgress(course));
