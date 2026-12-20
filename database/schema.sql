@@ -77,6 +77,25 @@ CREATE TABLE IF NOT EXISTS enrollments (
     PRIMARY KEY(student_id, course_id)
 );
 
+
+CREATE TABLE IF NOT EXISTS quizzes (
+    id INTEGER PRIMARY KEY,
+    chapter_id INTEGER NOT NULL UNIQUE REFERENCES chapters(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS quiz_questions (
+    id INTEGER PRIMARY KEY,
+    quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    question_text TEXT NOT NULL,
+    options_json TEXT NOT NULL,
+    correct_index INTEGER NOT NULL CHECK(correct_index >= 0),
+    points INTEGER NOT NULL CHECK(points BETWEEN 1 AND 100),
+    UNIQUE(quiz_id, position)
+);
+
 BEGIN;
 
 INSERT INTO courses (title)

@@ -16,6 +16,7 @@ from backend.auth import (
 
 
 from backend.course_management import handle_enrollment_request, ensure_course_metadata
+from backend.assessments import handle_assessment_request
 
 
 # Session storage
@@ -179,6 +180,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         path = url.path
+
+        if handle_assessment_request(self, get_connection):
+            return
 
         if handle_enrollment_request(self, get_connection):
             return
@@ -424,6 +428,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+
+        if handle_assessment_request(self, get_connection):
+            return
 
         if handle_enrollment_request(self, get_connection):
             return
