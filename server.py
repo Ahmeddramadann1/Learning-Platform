@@ -1,4 +1,3 @@
-
 import json
 import secrets
 import threading
@@ -29,6 +28,8 @@ PUBLIC_FILES = {
     "/courses.css",
     "/lesson.css",
     "/dashboard.css",
+    "/profile.css",
+    "/profile.js",
     "/lesson-progress.js",
     "/videos/python-variables-preview.png",
 }
@@ -102,6 +103,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
             "Content-Type",
             content_type + "; charset=utf-8"
         )
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -142,6 +144,23 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         page = page.replace("{{CARDS}}", "".join(cards) or "<p>No courses available.</p>")
         self.reply(page, "text/html")
 
+    @staticmethod
+    def note_lesson_id(data):
+        value = str(data.get("lesson_id", ""))
+        if not (value.isascii() and value.isdigit() and 0 < int(value) < 2**63):
+            raise ValueError
+        return int(value)
+
+    def read_json(self):
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8")
+
+        try:
+            data = json.loads(body)
+            return data if isinstance(data, dict) else {}
+        except (json.JSONDecodeError, ValueError):
+            return {}
+
     def do_GET(self):
         url = urlsplit(self.path)
         path = url.path
@@ -162,11 +181,14 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
             return
 
         # Protect pages and data that require login
-        if path in {"/dashboard.html", "/courses.html", "/lesson.html", "/api/courses"}:
+        if path in {
+            "/dashboard.html", "/courses.html", "/lesson.html", "/api/courses",
+            "/api/lesson-notes", "/materials.html", "/profile.html"
+        }:
             student = self.get_current_student()
 
             if student is None:
-                if path == "/api/courses":
+                if path.startswith("/api/"):
                     self.reply(
                         json.dumps({"error": "Login required"}),
                         "application/json",
@@ -176,6 +198,47 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     self.redirect_to_login()
                 return
 
+        if path == "/api/lesson-notes":
+            lesson_id = parse_qs(url.query).get("lesson_id", [""])[0]
+
+            try:
+                lesson_id = self.note_lesson_id({"lesson_id": lesson_id})
+            except (ValueError, TypeError):
+                self.reply(
+                    json.dumps({
+                        "success": False,
+                        "message": "Invalid lesson ID"
+                    }),
+                    "application/json",
+                    400
+                )
+                return
+
+            with get_connection() as db:
+                row = db.execute(
+                    """
+                    SELECT note_text
+                    FROM lesson_notes
+                    WHERE student_id = ? AND lesson_id = ?
+                    """,
+                    (student["id"], lesson_id)
+                ).fetchone()
+
+            note = None
+
+            if row is not None:
+                note = {"note_text": row[0]}
+
+            self.reply(
+                json.dumps({
+                    "success": True,
+                    "note": note
+                }),
+                "application/json"
+            )
+            return
+
+        # Get courses from the database
         # Use the same progress data for the dashboard and course list.
         if path in {"/api/courses", "/dashboard.html"}:
             with get_connection() as db:
@@ -275,6 +338,11 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
                     'و"Cairo" نص.</p>',
             }.get(row[1], "")
 
+            if row[1] == "/videos/python-variables.mp4" and not Path(
+                "videos/python-variables-preview.png"
+            ).is_file():
+                content = "<p>Lesson preview unavailable.</p>"
+
             page = page.replace(
                 "{{LESSON_TITLE}}", escape(row[0])
             ).replace(
@@ -290,7 +358,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
             return
 
         # Open the protected courses page
-        if path == "/courses.html":
+        if path in {"/courses.html", "/profile.html", "/materials.html"}:
             super().do_GET()
             return
 
@@ -304,7 +372,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         path = urlsplit(self.path).path
 
-        if path in {"/courses.html", "/dashboard.html"}:
+        if path in {"/courses.html", "/dashboard.html", "/materials.html", "/profile.html"}:
             if self.get_current_student() is None:
                 self.send_response(401)
                 self.end_headers()
@@ -322,182 +390,79 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         path = urlsplit(self.path).path
 
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length).decode("utf-8")
-        data = parse_qs(body)
-
-        # Register a new student
-        if path == "/register":
-            name = data.get("name", [""])[0]
-            email = data.get("email", [""])[0]
-            password = data.get("password", [""])[0]
-
-            success, message = register_user(
-                name, email, password
-            )
-
-            if success:
-                self.send_response(303)
-                self.send_header("Location", "/login.html")
-                self.end_headers()
-            else:
-                self.send_error(400, str(message))
-
-            return
-
-        # Login
-        if path == "/login":
-            email = data.get("email", [""])[0]
-            password = data.get("password", [""])[0]
-
-            success, result = login_user(email, password)
-
-            if success:
-                cookie = self.create_session(result)
-
-                self.send_response(303)
-                self.send_header("Location", "/courses.html")
-                self.send_header("Set-Cookie", cookie)
-                self.end_headers()
-            else:
-                self.send_error(401, str(result))
-
-            return
-
-        # Logout
-        if path == "/logout":
-            self.end_session()
-            return
-
-        # Protect pages and data that require login
-        if path in {"/courses.html", "/lesson.html", "/api/courses"}:
+        # Save or update lesson notes
+        if path == "/api/lesson-notes":
             student = self.get_current_student()
 
             if student is None:
-                if path == "/api/courses":
-                    self.reply(
-                        json.dumps({"error": "Login required"}),
-                        "application/json",
-                        401
-                    )
-                else:
-                    self.redirect_to_login()
+                self.reply(
+                    json.dumps({
+                        "success": False,
+                        "message": "Login required"
+                    }),
+                    "application/json",
+                    401
+                )
                 return
 
-        # Get courses from the database
-        if path == "/api/courses":
-            with get_connection() as db:
-                courses = []
+            data = self.read_json()
 
-                for cid, title in db.execute(
-                    "SELECT id, title FROM courses ORDER BY id"
-                ):
-                    chapters = []
+            try:
+                lesson_id = self.note_lesson_id(data)
+                note_text = data.get("note_text", "")
 
-                    for chid, chapter in db.execute(
-                        "SELECT id, title FROM chapters "
-                        "WHERE course_id=? ORDER BY id",
-                        (cid,)
-                    ):
-                        rows = db.execute(
-                            "SELECT id, title FROM lessons "
-                            "WHERE chapter_id=? ORDER BY id",
-                            (chid,)
-                        )
+                if not isinstance(note_text, str):
+                    raise ValueError
 
-                        chapters.append({
-                            "id": chid,
-                            "title": chapter,
-                            "lessons": [
-                                {"id": i, "title": t}
-                                for i, t in rows
-                            ]
-                        })
-
-                    courses.append({
-                        "id": cid,
-                        "title": title,
-                        "chapters": chapters
-                    })
-
-            self.reply(json.dumps(courses), "application/json")
-            return
-
-        # Open a lesson
-        if path == "/lesson.html":
-            lesson_id = parse_qs(url.query).get("id", [""])[0]
+            except (ValueError, TypeError):
+                self.reply(
+                    json.dumps({
+                        "success": False,
+                        "message": "Invalid lesson data"
+                    }),
+                    "application/json",
+                    400
+                )
+                return
 
             with get_connection() as db:
-                row = db.execute(
-                    "SELECT title, video_url FROM lessons WHERE id=?",
+                lesson = db.execute(
+                    "SELECT id FROM lessons WHERE id = ?",
                     (lesson_id,)
                 ).fetchone()
 
-            if row is None:
-                self.send_error(404)
-                return
+                if lesson is None:
+                    self.reply(
+                        json.dumps({
+                            "success": False,
+                            "message": "Lesson not found"
+                        }),
+                        "application/json",
+                        404
+                    )
+                    return
 
-            page = Path("lesson-template.html").read_text(
-                encoding="utf-8"
+                db.execute(
+                    """
+                    INSERT INTO lesson_notes
+                        (student_id, lesson_id, note_text)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(student_id, lesson_id)
+                    DO UPDATE SET
+                        note_text = excluded.note_text,
+                        updated_at = CURRENT_TIMESTAMP
+                    """,
+                    (student["id"], lesson_id, note_text)
+                )
+
+            self.reply(
+                json.dumps({
+                    "success": True,
+                    "message": "Note saved successfully"
+                }),
+                "application/json"
             )
-
-            content = {
-                "/videos/python-variables.mp4":
-                    '<img src="/videos/python-variables-preview.png" '
-                    'style="max-width:100%;height:auto" '
-                    'alt="Python variables">',
-
-                "/videos/html.mp4":
-                    '<p dir="rtl">اكتب '
-                    '<code dir="ltr">&lt;h1&gt;Hello!&lt;/h1&gt;</code> '
-                    'في ملف باسم index.html وافتحه في المتصفح لعرض العنوان.</p>',
-
-                "/videos/types.mp4":
-                    '<p dir="rtl">العدد 24 عدد صحيح، و1.72 عدد عشري، '
-                    'و"Cairo" نص.</p>',
-            }.get(row[1], "")
-
-            page = page.replace(
-                "{{LESSON_TITLE}}", escape(row[0])
-            ).replace(
-                "{{CONTENT}}", content
-            )
-
-            self.reply(page, "text/html")
             return
-
-        # Open the protected courses page
-        if path == "/courses.html":
-            super().do_GET()
-            return
-
-        # Open public files
-        if path in PUBLIC_FILES or path == "/courses.js":
-            super().do_GET()
-            return
-
-        self.send_error(404)
-
-    def do_HEAD(self):
-        path = urlsplit(self.path).path
-
-        if path in {"/courses.html", "/dashboard.html"}:
-            if self.get_current_student() is None:
-                self.send_response(401)
-                self.end_headers()
-                return
-
-            super().do_HEAD()
-            return
-
-        if path in PUBLIC_FILES or path == "/courses.js":
-            super().do_HEAD()
-            return
-
-        self.send_error(404)
-
-    def do_POST(self):
-        path = urlsplit(self.path).path
 
         content_length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_length).decode("utf-8")
@@ -610,6 +575,59 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         self.send_error(404, "Page not found")
 
 
+    def do_DELETE(self):
+        path = urlsplit(self.path).path
+
+        if path != "/api/lesson-notes":
+            self.send_error(404, "Page not found")
+            return
+
+        student = self.get_current_student()
+
+        if student is None:
+            self.reply(
+                json.dumps({
+                    "success": False,
+                    "message": "Login required"
+                }),
+                "application/json",
+                401
+            )
+            return
+
+        data = self.read_json()
+
+        try:
+            lesson_id = self.note_lesson_id(data)
+        except (ValueError, TypeError):
+            self.reply(
+                json.dumps({
+                    "success": False,
+                    "message": "Invalid lesson ID"
+                }),
+                "application/json",
+                400
+            )
+            return
+
+        with get_connection() as db:
+            db.execute(
+                """
+                DELETE FROM lesson_notes
+                WHERE student_id = ? AND lesson_id = ?
+                """,
+                (student["id"], lesson_id)
+            )
+
+        self.reply(
+            json.dumps({
+                "success": True,
+                "message": "Note deleted successfully"
+            }),
+            "application/json"
+        )
+
+
 if __name__ == "__main__":
     import os
     import sys
@@ -648,4 +666,3 @@ if __name__ == "__main__":
             server.serve_forever()
         except KeyboardInterrupt:
             pass
-

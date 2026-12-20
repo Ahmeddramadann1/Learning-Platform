@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Materials</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #EDF4F3;
+            color: #173C3C;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 { color: #18685D; }
+        .material {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+        button {
+            background: #18685D;
+            color: white;
+            border: 0;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Learning Materials</h1>
+        <p>Download additional resources to help you study.</p>
+
+        <div class="material">
+            <h2>Python Variables</h2>
+            <p>Learn about variables and how to store values.</p>
+            <button onclick="downloadFile('Python_Variables.txt',
+                'Python Variables\n\nVariables store data values.\n\nExample:\nname = \"Nour\"\nage = 20\n\nYou can store text, numbers, and other values in variables.')">
+                Download Material
+            </button>
+        </div>
+
+        <div class="material">
+            <h2>Python Data Types</h2>
+            <p>Learn about common Python data types.</p>
+            <button onclick="downloadFile('Python_Data_Types.txt',
+                'Python Data Types\n\nint: Whole numbers\nfloat: Decimal numbers\nstr: Text\nbool: True or False\n\nExamples:\nage = 20\nprice = 15.5\nname = \"Ali\"\nactive = True')">
+                Download Material
+            </button>
+        </div>
+
+        <div class="material">
+            <h2>HTML Basics</h2>
+            <p>Learn the basic structure of an HTML page.</p>
+            <button onclick="downloadFile('HTML_Basics.txt',
+                'HTML Basics\n\nHTML creates the structure of web pages.\n\nCommon tags:\n<html> - Main page\n<head> - Page information\n<body> - Visible content\n<h1> - Heading\n<p> - Paragraph\n<a> - Link')">
+                Download Material
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
