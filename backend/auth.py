@@ -1,213 +1,120 @@
-
-import sqlite3
 import hashlib
+import hmac
 import secrets
-import re
+import sqlite3
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from contextlib import contextmanager
+from urllib.parse import parse_qs
+
+project_folder = Path(__file__).resolve().parent.parent
+database_folder = project_folder / "database"
+database_file = database_folder / "learning.db"
+sessions = {}
 
 
-# Database location
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "learning.db"
+def prepare_database():
+    with sqlite3.connect(database_file) as db:
+        table = db.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'students'"
+        ).fetchone()
+
+        if table is None:
+            schema = (database_folder / "schema.sql").read_text(encoding="utf-8")
+            db.executescript(schema)
 
 
-# Connect to database and close connection automatically
-@contextmanager
-def get_connection():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-
-
-# Hash password
-def hash_password(password):
-    salt = secrets.token_hex(16)
-
-    password_hash = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt.encode("utf-8"),
-        200000
+def hash_password(password, salt):
+    return hashlib.scrypt(
+        password.encode("utf-8"), salt=salt, n=16384, r=8, p=1
     ).hex()
 
-    return salt + "$" + password_hash
 
+class AuthHandler(BaseHTTPRequestHandler):
+    def reply(self, status, message, token=None):
+        body = message.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        if token:
+            self.send_header(
+                "Set-Cookie", f"session={token}; Path=/; HttpOnly; SameSite=Lax"
+            )
+        self.end_headers()
+        self.wfile.write(body)
 
-# Verify password
-def verify_password(password, stored_hash):
-    try:
-        salt, original_hash = stored_hash.split("$")
+    def do_POST(self):
+        if self.path not in ("/register", "/login"):
+            self.reply(404, "Page not found.")
+            return
 
-        new_hash = hashlib.pbkdf2_hmac(
-            "sha256",
-            password.encode("utf-8"),
-            salt.encode("utf-8"),
-            200000
-        ).hex()
+        if self.headers.get_content_type() != "application/x-www-form-urlencoded":
+            self.reply(415, "Please submit an HTML form.")
+            return
 
-        return secrets.compare_digest(new_hash, original_hash)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 16384:
+                self.reply(400, "Invalid form size.")
+                return
+            form = parse_qs(self.rfile.read(size).decode("utf-8"))
+        except ValueError:
+            self.reply(400, "Invalid form.")
+            return
 
-    except (ValueError, AttributeError):
-        return False
+        email = form.get("email", [""])[0].strip().lower()
+        password = form.get("password", [""])[0]
 
+        if not email or not password:
+            self.reply(400, "Enter your email and password.")
+            return
 
-# Validate email
-def valid_email(email):
-    pattern = r"^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$"
-    return bool(re.fullmatch(pattern, email))
+        if self.path == "/register":
+            name = form.get("name", [""])[0].strip()
+            self.register(name, email, password)
+        else:
+            self.login(email, password)
 
+    def register(self, name, email, password):
+        if not name:
+            self.reply(400, "Enter your name.")
+            return
 
-# Register a new student
-def register_user(name, email, password):
+        salt = secrets.token_bytes(16)
+        password_hash = salt.hex() + ":" + hash_password(password, salt)
 
-    if not name or not email or not password:
-        return False, "All fields are required"
+        try:
+            with sqlite3.connect(database_file) as db:
+                db.execute(
+                    "INSERT INTO students (name, email, password_hash) VALUES (?, ?, ?)",
+                    (name, email, password_hash)
+                )
+        except sqlite3.IntegrityError:
+            self.reply(409, "This email is already registered.")
+            return
 
-    name = name.strip()
-    email = email.strip().lower()
+        self.reply(201, "Account created successfully.")
 
-    if not name:
-        return False, "Name is required"
-
-    if not valid_email(email):
-        return False, "Invalid email address"
-
-    if len(password) < 8:
-        return False, "Password must be at least 8 characters"
-
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-
-            cursor.execute(
-                "SELECT id FROM students WHERE email = ?",
+    def login(self, email, password):
+        with sqlite3.connect(database_file) as db:
+            student = db.execute(
+                "SELECT id, password_hash FROM students WHERE email = ?",
                 (email,)
-            )
+            ).fetchone()
 
-            if cursor.fetchone():
-                return False, "Email already exists"
+        if student:
+            salt, saved_hash = student[1].split(":", 1)
+            entered_hash = hash_password(password, bytes.fromhex(salt))
 
-            password_hash = hash_password(password)
+            if hmac.compare_digest(saved_hash, entered_hash):
+                token = secrets.token_urlsafe(32)
+                sessions[token] = student[0]
+                self.reply(200, "Login successful.", token)
+                return
 
-            cursor.execute(
-                """
-                INSERT INTO students (name, email, password_hash)
-                VALUES (?, ?, ?)
-                """,
-                (name, email, password_hash)
-            )
-
-        return True, "Account created successfully"
-
-    except sqlite3.IntegrityError:
-        return False, "Email already exists"
-
-    except sqlite3.OperationalError:
-        return False, "Database or students table is not ready"
+        self.reply(401, "Invalid email or password.")
 
 
-# Login an existing student
-def login_user(email, password):
-
-    if not email or not password:
-        return False, "Email and password are required"
-
-    email = email.strip().lower()
-
-    if not valid_email(email):
-        return False, "Invalid email or password"
-
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-
-            cursor.execute(
-                """
-                SELECT id, name, email, password_hash
-                FROM students
-                WHERE email = ?
-                """,
-                (email,)
-            )
-
-            student = cursor.fetchone()
-
-        if student is None:
-            return False, "Invalid email or password"
-
-        student_id, name, email, stored_hash = student
-
-        if not verify_password(password, stored_hash):
-            return False, "Invalid email or password"
-
-        return True, {
-            "id": student_id,
-            "name": name,
-            "email": email
-        }
-
-    except sqlite3.OperationalError:
-        return False, "Database or students table is not ready"
-
-
-# Change the password of an existing student
-def change_password(student_id, old_password, new_password, confirm_password):
-
-    if not old_password or not new_password or not confirm_password:
-        return False, "All fields are required"
-
-    if len(new_password) < 8:
-        return False, "New password must be at least 8 characters"
-
-    if new_password != confirm_password:
-        return False, "New passwords do not match"
-
-    if old_password == new_password:
-        return False, "New password must be different from old password"
-
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-
-            cursor.execute(
-                """
-                SELECT password_hash
-                FROM students
-                WHERE id = ?
-                """,
-                (student_id,)
-            )
-
-            student = cursor.fetchone()
-
-            if student is None:
-                return False, "Student account not found"
-
-            stored_hash = student[0]
-
-            if not verify_password(old_password, stored_hash):
-                return False, "Old password is incorrect"
-
-            new_hash = hash_password(new_password)
-
-            cursor.execute(
-                """
-                UPDATE students
-                SET password_hash = ?
-                WHERE id = ?
-                """,
-                (new_hash, student_id)
-            )
-
-        return True, "Password changed successfully"
-
-    except sqlite3.OperationalError:
-        return False, "Database error while changing password"
-
+if __name__ == "__main__":
+    prepare_database()
+    print("Server running at http://127.0.0.1:8000")
+    HTTPServer(("127.0.0.1", 8000), AuthHandler).serve_forever()
