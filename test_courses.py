@@ -8,8 +8,8 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from backend.courses import enroll_student, unenroll_student, handle_courses_request, read_courses
-from database.migrate_courses import migrate
+from courses import enroll_student, unenroll_student, handle_courses_request, read_courses
+from migrate_courses import migrate
 from demo_fixture import seed_demo
 
 
