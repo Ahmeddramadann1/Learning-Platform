@@ -1,8 +1,8 @@
 """Small independent test fixture: no preview server or demo/catalog needed."""
 from contextlib import closing
-from backend.courses import connect
-from backend.assessments import create_quiz, ApiError
-from database.migrate_assessments import migrate
+from courses import connect
+from assessments import create_quiz, ApiError
+from migrate_assessments import migrate
 from demo_fixture import seed_demo as seed_phase2
 
 def seed_demo(db_path):

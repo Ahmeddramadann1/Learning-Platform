@@ -1,7 +1,7 @@
 """Demo data fixture for tests and the independent preview only."""
 import sqlite3
 from contextlib import closing
-from database.migrate_courses import migrate
+from migrate_courses import migrate
 
 def seed_demo(db_path):
     with closing(sqlite3.connect(db_path)) as db:

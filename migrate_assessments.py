@@ -1,8 +1,8 @@
 """Add quizzes, questions and attempts without changing the team's progress table."""
 import argparse
 from contextlib import closing
-from backend.courses import connect
-from database.migrate_courses import migrate as migrate_courses
+from courses import connect
+from migrate_courses import migrate as migrate_courses
 
 def migrate(db_path):
     migrate_courses(db_path)

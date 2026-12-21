@@ -3,7 +3,7 @@ import json
 import sqlite3
 from contextlib import closing
 from urllib.parse import urlsplit, parse_qs
-from backend.courses import DB_PATH, connect, send_json, student_exists
+from courses import DB_PATH, connect, send_json, student_exists
 
 class ApiError(Exception):
     def __init__(self, status, message):

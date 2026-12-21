@@ -7,10 +7,10 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from backend.assessments import (ApiError, create_quiz, read_quiz, submit_quiz,
+from assessments import (ApiError, create_quiz, read_quiz, submit_quiz,
     mark_lesson, state, handle_assessment_request)
-from backend.courses import connect, enroll_student, unenroll_student
-from database.migrate_assessments import migrate
+from courses import connect, enroll_student, unenroll_student
+from migrate_assessments import migrate
 from assessment_fixture import seed_demo, demo_progress
 
 class AssessmentTests(unittest.TestCase):
