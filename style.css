@@ -168,3 +168,286 @@ body.courses-page { margin:0; padding:0; display:block; min-height:100vh; backgr
 .courses-page .attempt-row:last-child {border-bottom:0}
 .courses-page .attempt-row small {display:block;color:var(--muted);font-size:12px}
 @media(max-width:600px){.courses-page .grade-list{grid-template-columns:1fr}.courses-page .results-panel{padding:15px}}
+
+/* Restored team account and navigation styles from fix-login-register-style. */
+/* ===== General Styles ===== */
+
+.account-page, .account-page * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body:has(> .account-page) {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background-color: #EDF4F3;
+    color: #173C3C;
+    min-height: 100vh;
+}
+
+/* ===== Main Page ===== */
+
+.account-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+/* ===== Header ===== */
+
+.account-page .account-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.account-page .platform-name {
+    font-size: 30px;
+    font-weight: 700;
+    color: #18685D;
+    letter-spacing: 0.5px;
+}
+
+.account-page .platform-description {
+    color: #486562;
+    font-size: 15px;
+    margin-top: 8px;
+}
+
+/* ===== Login Card ===== */
+
+.account-page .account-card {
+    background-color: #FFFFFF;
+    width: 100%;
+    max-width: 420px;
+    padding: 38px;
+    border: 1px solid #D6E3E0;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(23, 60, 60, 0.08);
+}
+
+/* ===== Card Introduction ===== */
+
+.account-page .account-intro {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.account-page .account-intro h1 {
+    font-size: 28px;
+    color: #173C3C;
+    margin-bottom: 10px;
+}
+
+.account-page .account-intro p {
+    font-size: 14px;
+    color: #486562;
+}
+
+/* ===== Form ===== */
+
+.account-page .account-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.account-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.account-page .form-group label,
+.account-page .account-card form > label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #173C3C;
+}
+
+.account-page .form-group input,
+.account-page .account-card form > input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #94AAA7;
+    border-radius: 9px;
+    background-color: #FFFFFF;
+    font-size: 14px;
+    font-family: inherit;
+    color: #173C3C;
+    transition: 0.2s ease;
+}
+
+.account-page .form-group input::placeholder,
+.account-page .account-card form > input::placeholder {
+    color: #94AAA7;
+}
+
+.account-page .form-group input:focus,
+.account-page .account-card form > input:focus {
+    outline: 2px solid #18685D;
+    outline-offset: 1px;
+    border-color: #18685D;
+}
+
+/* ===== Password Field ===== */
+
+.account-page .password-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.account-page .password-wrapper input {
+    flex: 1;
+    min-width: 0;
+}
+
+.account-page .toggle-password {
+    padding: 12px 10px;
+    background-color: #EDF4F3;
+    color: #18685D;
+    border: 1px solid #D6E3E0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    width: auto;
+}
+
+.account-page .toggle-password:hover {
+    background-color: #D6E3E0;
+}
+
+/* ===== Login Button ===== */
+
+.account-page .login-button,
+.account-page .account-card form > button[type=submit] {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    background-color: #18685D;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.account-page .login-button:hover,
+.account-page .account-card form > button[type=submit]:hover {
+    background-color: #104E46;
+    transform: translateY(-2px);
+}
+
+.account-page .login-button:active,
+.account-page .account-card form > button[type=submit]:active {
+    transform: translateY(0);
+}
+
+/* ===== Account Footer ===== */
+
+.account-page .account-footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.account-page .account-link {
+    color: #486562;
+    font-size: 14px;
+}
+
+.account-page .account-link a {
+    color: #145E55;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.account-page .account-link a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Page Footer ===== */
+
+.account-page .page-footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #486562;
+    font-size: 12px;
+}
+
+/* ===== Responsive Design ===== */
+
+@media (max-width: 480px) {
+
+    .account-page .account-card {
+        padding: 25px 20px;
+    }
+
+    .account-page .platform-name {
+        font-size: 26px;
+    }
+
+    .account-page .account-intro h1 {
+        font-size: 24px;
+    }
+
+}
+
+.student-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 16px;
+    margin-bottom: 20px;
+    background: #18685D;
+    border-radius: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.student-nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 15px;
+    border-radius: 8px;
+}
+
+.student-nav a:hover {
+    background: #104E46;
+}
+
+/* Registration uses the same layout and controls as the original login. */
+.account-page > .platform-name { margin-bottom: 25px; text-align: center; }
+.account-page .account-card > h1 { font-size: 28px; text-align: center; margin-bottom: 24px; }
+.account-page .account-card form > label { margin-bottom: -12px; }
+.account-page .account-card > .account-link { text-align: center; margin-top: 25px; }
+.account-page :focus-visible, .student-nav a:focus-visible { outline: 2px solid #18685D; outline-offset: 3px; }
+.student-nav a:focus-visible { outline-color: #FFFFFF; }
+@media(max-width:480px) { .account-page .account-card > h1 { font-size: 24px; } }
+
+/* Text-only lessons must not occupy an empty 16:9 video frame. */
+.lesson-container .video-container:has(> p) {
+    aspect-ratio: auto;
+    background: #EDF4F3;
+    color: #173C3C;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px solid #D6E3E0;
+    line-height: 1.7;
+}
+.lesson-container .video-container > p { margin: 0; overflow-wrap: anywhere; }
+.lesson-container .video-container > p code { color: #104E46; background: #FFFFFF; padding: 2px 6px; border-radius: 4px; }
+.lesson-container .notes-container { margin-top: 24px; color: #173C3C; }
+.lesson-container .notes-container textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #94AAA7; border-radius: 8px; font: inherit; resize: vertical; }
+.lesson-container .notes-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.lesson-container .notes-buttons button { background: #18685D; color: #FFFFFF; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; font: inherit; }
+.lesson-container .notes-buttons button:hover { background: #104E46; }
+.lesson-container .notes-buttons button:focus-visible, .lesson-container textarea:focus-visible { outline: 2px solid #18685D; outline-offset: 3px; }
