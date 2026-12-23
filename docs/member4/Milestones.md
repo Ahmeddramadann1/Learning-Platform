@@ -1,10 +1,11 @@
-# Proposed Milestones — Phase 2
-Deadline dates are pending confirmation with the team; do not invent due dates.
+# Member 4 — Phase 2 Milestones
 
-| Milestone | Scope | Exit criteria |
-|---|---|---|
-| Phase 2 — Course Management | M4-01 through M4-06 | Enrollment, cancellation, My Courses, search, filtering, sorting, UI reviewed. |
-| Phase 2 — Assessments | M4-07 through M4-09 | Authenticated quiz author and student flows, locked quiz, scoring and results reviewed. |
-| Phase 2 — Documentation & Integration | M4-10 and M4-11 | Diagrams, issue, real Project board, Scrum notes and final integration reviewed. |
+See [verified repository milestones](../../Milestones.md), updated 23 December 2026. The following are workstream exit criteria, not additional GitHub milestones.
 
-Reuse the team's existing milestones if they already cover this work. The additional assessment scope and proposed pass threshold require team agreement.
+| Workstream | Actual milestone | Scope | Exit criteria | Status |
+|---|---|---|---|---|
+| Courses Management and Assessments | [#1](https://github.com/Ahmeddramadann1/Learning-Platform/milestone/1) | M4-01–05, 09–13 | Feature PRs merged | Prior feature PRs #27–35 and #37 merged; #21 closed |
+| Project tracking and documentation | [#2](https://github.com/Ahmeddramadann1/Learning-Platform/milestone/2) | M4-06, 07, 15; #40, #42 | Live board and repo tracking consistent; actual notes and specs reviewed | Actual board updated; PR #47 and final documentation review pending |
+| Integration and release | [#2](https://github.com/Ahmeddramadann1/Learning-Platform/milestone/2) | M4-08, 14, 16; #41, #46 | Regression fixes reviewed, CI green, browser acceptance and live URL verified | Local regression fixes tested; push/review/deployment pending |
+
+Coordinate with all members for #42–46 and the actual release date. The existing milestone #1 is 100% by linked issue status; #2 has seven open issues and no due date as of the snapshot.
