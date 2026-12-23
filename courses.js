@@ -9,7 +9,7 @@
     const pending=new Set(),openCourses=new Set(),openChapters=new Set();
     const categories=U.categories,levels=U.levels;
     const categoryIcons={programming:'Py',web:'</>',data:'▥'};
-    const tabs={all:$('all-tab'),my:$('my-tab'),results:$('results-tab'),builder:$('builder-tab')};
+    const tabs={all:$('all-tab'),my:$('my-tab'),favorites:$('favorites-tab'),results:$('results-tab'),builder:$('builder-tab')};
     function setView(next) {
         const {learning}=S.snapshot();
         if(next==='builder'&&!learning.can_create_quiz)next='all';
@@ -18,10 +18,10 @@
         $('catalog-view').hidden=view==='builder'||view==='results';$('builder-view').hidden=view!=='builder';
         $('results-view').hidden=view!=='results';
         $('overview').hidden=view==='builder';
-        $('page-kicker').textContent=view==='builder'?'إدارة التقييمات':view==='results'?'تقييماتك':view==='my'?'مسار التعلّم':'تعلّم بالوتيرة التي تناسبك';
-        $('page-heading').textContent=view==='builder'?'إنشاء اختبار':view==='results'?'نتائجي':view==='my'?'كورساتي':'استكشف الكورسات';
+        $('page-kicker').textContent=view==='builder'?'إدارة التقييمات':view==='results'?'تقييماتك':view==='my'?'مسار التعلّم':view==='favorites'?'الكورسات المفضلة':'تعلّم بالوتيرة التي تناسبك';
+        $('page-heading').textContent=view==='builder'?'إنشاء اختبار':view==='results'?'نتائجي':view==='my'?'كورساتي':view==='favorites'?'المفضلة':'استكشف الكورسات';
         $('page-description').textContent=view==='builder'?'أنشئ اختبارًا للفصل، حدد الإجابات الصحيحة، ووزّع الدرجات.'
-            :view==='results'?'شاهد أفضل درجة لكل اختبار والمحاولات التي أجريتها.':view==='my'?'أكمل الدروس وافتح الاختبارات وتابع أفضل درجاتك.':'اختر المجال المناسب، تابع دروسك، واختبر معرفتك بعد كل فصل.';
+            :view==='results'?'شاهد أفضل درجة لكل اختبار والمحاولات التي أجريتها.':view==='my'?'أكمل الدروس وافتح الاختبارات وتابع أفضل درجاتك.':view==='favorites'?'الكورسات التي حفظتها للرجوع إليها لاحقًا.':'اختر المجال المناسب، تابع دروسك، واختبر معرفتك بعد كل فصل.';
         if(view==='builder')Q.refreshBuilder();else if(view==='results')renderGrades();else render();
     }
     function fillCategories() {
@@ -35,6 +35,7 @@
         const {courses,learning}=S.snapshot(),enrolled=courses.filter(c=>c.enrolled);
         $('stat-courses').textContent=courses.length;
         $('stat-enrolled').textContent=enrolled.length;$('my-count').textContent=enrolled.length;
+        $('favorites-count').textContent=courses.filter(c=>c.is_favorite).length;
         const chapters=new Set(enrolled.flatMap(c=>c.chapters.map(ch=>ch.id)));
         $('stat-assessments').textContent=learning.quizzes.filter(q=>chapters.has(q.chapter_id)&&U.passed(q.best_score,q.max_score)).length;
         tabs.builder.hidden=!learning.can_create_quiz;
@@ -59,7 +60,11 @@
         icon.dataset.category=c.category;icon.setAttribute('aria-hidden','true');
         const tags=U.el('div','card-tags');
         tags.append(U.el('span','tag',categories[c.category]||c.category),U.el('span','tag',levels[c.level]||c.level),U.el('span','tag free','مجاني'));
-        top.append(icon,tags);
+        const favorite=U.button(c.is_favorite?'♥':'♡','favorite-button',()=>toggleFavorite(c.id,c.is_favorite),pending.has('favorite'+c.id));
+        favorite.setAttribute('aria-pressed',String(!!c.is_favorite));
+        favorite.setAttribute('aria-label',(c.is_favorite?'إزالة من المفضلة: ':'إضافة للمفضلة: ')+c.title);
+        favorite.title=c.is_favorite?'إزالة من المفضلة':'إضافة للمفضلة';
+        top.append(icon,tags,favorite);
         const metrics=U.el('div','course-metrics');
         metrics.append(metric('فصول',c.chapters.length),metric('دروس',progress.total),
                        metric('اختبارات',c.chapters.filter(ch=>quizzes.has(ch.id)).length));
@@ -130,18 +135,19 @@
         if(view==='builder'||view==='results')return;
         const {courses,learning}=S.snapshot();
         // Capture native detail state before rebuilding cards.
-        const results=U.filteredCourses(courses,{keyword:search.value,category:category.value,level:level.value,sort:sort.value,mine:view==='my'});
-        $('result-heading').textContent=view==='my'?'الكورسات المسجل فيها':'الكورسات المتاحة';
+        const results=U.filteredCourses(view==='favorites'?courses.filter(c=>c.is_favorite):courses,{keyword:search.value,category:category.value,level:level.value,sort:sort.value,mine:view==='my'});
+        $('result-heading').textContent=view==='my'?'الكورسات المسجل فيها':view==='favorites'?'الكورسات المفضلة':'الكورسات المتاحة';
         $('result-count').textContent=results.length+' كورس';
         $('course-status').textContent='';
         list.replaceChildren();
         if(!results.length) {
             const empty=U.el('div','empty-state');
             const noEnrollment=view==='my'&&!courses.some(c=>c.enrolled);
-            empty.append(U.el('h3','',noEnrollment?'ابدأ رحلة تعلّمك':'لا توجد نتائج مطابقة'),
-              U.el('p','',noEnrollment?'سجّل في أي كورس مجاني حتى يظهر هنا.':'جرّب كلمة بحث أخرى أو امسح الفلاتر.'));
-            empty.append(U.button(noEnrollment?'استكشف الكورسات':'مسح الفلاتر','secondary-button',()=>{
-                clearFilters();if(noEnrollment)setView('all');
+            const noFavorites=view==='favorites'&&!courses.some(c=>c.is_favorite);
+            empty.append(U.el('h3','',noEnrollment?'ابدأ رحلة تعلّمك':noFavorites?'لا توجد كورسات مفضلة':'لا توجد نتائج مطابقة'),
+              U.el('p','',noEnrollment?'سجّل في أي كورس مجاني حتى يظهر هنا.':noFavorites?'اضغط على زر القلب في أي كورس لحفظه هنا.':'جرّب كلمة بحث أخرى أو امسح الفلاتر.'));
+            empty.append(U.button((noEnrollment||noFavorites)?'استكشف الكورسات':'مسح الفلاتر','secondary-button',()=>{
+                clearFilters();if(noEnrollment||noFavorites)setView('all');
             }));
             list.append(empty);
         } else for(const c of results)list.append(makeCard(c,learning));
@@ -193,6 +199,15 @@
         } catch(error) {U.status(message,error.message,true);}
         finally{pending.delete(key);render();}
     }
+    async function toggleFavorite(id,remove) {
+        const key='favorite'+id;if(pending.has(key))return;
+        pending.add(key);U.status(message,'');render();
+        try {
+            await S.favorite(id,remove);
+            U.status(message,remove?'تمت إزالة الكورس من المفضلة.':'تمت إضافة الكورس للمفضلة.');
+        } catch(error) {U.status(message,error.message,true);}
+        finally{pending.delete(key);render();}
+    }
     async function markComplete(id) {
         const key='lesson'+id;if(pending.has(key))return;
         pending.add(key);U.status(message,'');render();
@@ -219,7 +234,7 @@
             const params=new URLSearchParams(window.location.search);
             const courseId=Number(params.get('course')),chapterId=Number(params.get('chapter'));
             if(courseId>0)openCourses.add(courseId);if(chapterId>0)openChapters.add(chapterId);
-            setView(['my','results'].includes(params.get('view'))?params.get('view'):'all');
+            setView(['my','favorites','results'].includes(params.get('view'))?params.get('view'):'all');
         } catch(err) {
             $('course-status').classList.add('error');
             $('course-status').textContent=err.status===401?'سجّل الدخول أولًا.':err.message||'تعذر تحميل الكورسات.';

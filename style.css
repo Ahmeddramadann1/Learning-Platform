@@ -451,3 +451,10 @@ body:has(> .account-page) {
 .lesson-container .notes-buttons button { background: #18685D; color: #FFFFFF; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; font: inherit; }
 .lesson-container .notes-buttons button:hover { background: #104E46; }
 .lesson-container .notes-buttons button:focus-visible, .lesson-container textarea:focus-visible { outline: 2px solid #18685D; outline-offset: 3px; }
+
+/* Course favorites: accessible toggle with a distinct selected state. */
+.courses-page .card-top .card-icon {flex-shrink:0}
+.courses-page .card-top .card-tags {flex:1;min-width:0}
+.courses-page .favorite-button {flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;line-height:1;font-size:25px;font-family:Arial,sans-serif;border:1px solid #B0C6C2;border-radius:10px;background:#FFFFFF;color:#18685D;padding:0;margin:0}
+.courses-page .favorite-button:hover {background:#EDF4F3}
+.courses-page .favorite-button[aria-pressed=true] {background:#FDECEE;border-color:#E5B2BA;color:#A12626}
