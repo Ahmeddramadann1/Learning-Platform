@@ -77,6 +77,8 @@ node test_course_ui.js
 node tests/test_courses.js
 node tests/test_ui.js
 ```
-Verified locally against the team's archived baseline: 28 Python tests and three JavaScript test scripts passed, including HTTP session checks and quiz answer privacy. The JavaScript UI test uses a simulated DOM; visual layout, real browser interactions and deployment remain to be reviewed by the team. Node is necessary only for JS tests, not the application.
+Main snapshot `6c28dcd` verified on 23 December 2026: 37 Python tests and three canonical JS scripts passed; two legacy root scripts failed due to relative paths. With separate locally prepared Member 4 closeout fixes (tracked by [#41](https://github.com/Ahmeddramadann1/Learning-Platform/issues/41), not included in this docs branch): 42 Python tests (37 existing + 5 real authenticated server integration tests) and three canonical JavaScript test scripts passed. The two root-compatible JS entry points also passed. These checks include account isolation, enroll/cancel, quiz author restrictions, chapter gating, invalid submissions, weighted scores, persistence and answer privacy. The JavaScript UI test uses a simulated DOM; visual layout, real browser interactions and deployment remain to be reviewed by the team. Node is necessary only for JS tests, not the application.
 
 See [Product Backlog](Product-Backlog.md), [Milestones](Milestones.md), [Project Board](GitHub-Project-Board.md), [Scrum Notes](Scrum-Meeting-Notes.md), [Use Case Diagram](../Use_Case_Diagram.md) and [Class Diagram](../Class_Diagram.md).
+
+Additional documents: [Requirements & Traceability](Requirements.md), [Sequence and Activity Models](Sequence-and-Activity.md), [Acceptance Checklist](Acceptance-Checklist.md), [PR & Board Evidence](GitHub-Project-Board.md).

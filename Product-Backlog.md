@@ -1,26 +1,27 @@
-# Product Backlog — Phase 2 / Courses Management
-Owner: Ramadan Ashraf (Member 4). Estimates are proposed story points, not actual team commitments.
-Status as delivered: implementation draft ready for local review; integration and PR are not yet done.
+# Learning Platform — Phase 2 Product Backlog
 
-| ID | User story | Priority | SP | Dependencies | Acceptance criteria | Proposed status |
-|---|---|---|---:|---|---|---|
-| M4-01 | As a student, I want to enroll in a course. | High | 5 | Session management; DB migration | Valid student and course create one record; duplicate returns 409; another student can enroll independently. | Ready for review |
-| M4-02 | As a student, I want to see my enrolled courses. | High | 3 | M4-01 | My Courses shows only the student's enrollments; after refresh data remains; no enrollment shows an empty state. | Ready for review |
-| M4-03 | As a student, I want to categorize and filter courses. | High | 3 | DB metadata | Category and level filters combine with each other and search; no results has a clear state. | Ready for review |
-| M4-04 | As a student, I want to sort courses by title. | Medium | 2 | M4-03 | Ascending and descending Arabic title order work; reset clears all filters. | Ready for review |
-| M4-05 | As a team member, I want coherent system models. | Medium | 2 | Phase 1 brief | Use case and class diagram match implemented scope and shared entities. | Ready for review |
-| M4-06 | As a team member, I want visible issue progress. | Medium | 2 | GitHub access | Issues are linked to Phase 2 milestones; board and status fields are updated. | To do in GitHub |
-| M4-07 | As a team member, I want recorded Scrum decisions. | Medium | 1 | Actual Scrum meeting | Real attendees, date, decisions, blockers and actions are recorded after meeting. | To do |
-| M4-08 | As a developer, I want integrated course/session testing. | High | 3 | M2 authentication; M3 schema; M5 lesson page | Test real logged-in student A/B, logout, real IDs, enrollment and search; PR accepted. | To do |
+The [Member 4 backlog](docs/member4/Product-Backlog.md) is the canonical course work list. Original feature branches/PRs remain recorded, with new work tracked as release follow-up. Story points are planning estimates, not actual recorded effort.
 
-| M4-09 | As a student, I want to cancel my enrollment from My Courses. | Medium | 2 | M4-01, M4-02 | Confirm removal; only my enrollment disappears, remains removed after refresh, and can be re-created. | Ready for review |
+## Current team release backlog (23 December 2026)
 
-Definition of Done: acceptance criteria pass, code reviewed, integrated tests on shared server, no teammate files overwritten, issue linked to merged PR, board updated.
+All seven follow-up issues belong to [Milestone #2 — Integration and Release](https://github.com/Ahmeddramadann1/Learning-Platform/milestone/2).
 
-## Requested additional enhancement (proposed)
-| ID | User story | Priority | SP | Dependencies | Acceptance criteria | Proposed status |
-|---|---|---|---:|---|---|---|
-| M4-10 | As a student, I want useful course descriptions and counts. | Medium | 3 | Course metadata | Responsive cards, counts, search results, combined filters. | Ready for review |
-| M4-11 | As a student, I want chapter assessments after completing all lessons. | High | 5 | Existing progress adapter | Enrollment and lesson completion verified; quiz locks until ready; server grades and saves attempts. | Ready for review |
-| M4-12 | As an authorized author, I want to define MCQ quizzes with weighted points. | High | 5 | Auth role, assessment migration | Author-only creation, one quiz per chapter, correct options, total points, published quiz visible. | Ready for review |
-| M4-13 | As a student, I want to track quiz outcomes and retry. | Medium | 3 | M4-11 | Score, max, correct count, best and attempts; 60% threshold; user isolation. | Ready for review |
+| Issue | Work | Assignee | Actual board status | Acceptance / next step |
+|---|---|---|---|---|
+| [#40](https://github.com/Ahmeddramadann1/Learning-Platform/issues/40) | Review Phase 2 Scrum notes and release backlog | ROMA2500 | In Progress | Review PR #47, reconcile repository tracking documents with the actual board, review Scrum evidence. |
+| [#41](https://github.com/Ahmeddramadann1/Learning-Platform/issues/41) | Fix course integration and add regression tests | ROMA2500 | In Progress | Review and push the integration fix; real HTTP and browser regression tests; preserve progress, favorites and assessments. |
+| [#42](https://github.com/Ahmeddramadann1/Learning-Platform/issues/42) | Complete Phase 2 SRS and project documentation | mennatamer55 | Todo | Complete team-wide requirements, diagrams, setup documentation and review Member 4 specification. |
+| [#43](https://github.com/Ahmeddramadann1/Learning-Platform/issues/43) | Persist student profile updates in the database | mennatamer55 | Todo | Save authenticated profile edits server-side; reload and relogin demonstrate persistence. |
+| [#44](https://github.com/Ahmeddramadann1/Learning-Platform/issues/44) | Complete change-password UI and session checks | zeinab-ahmed727 | Todo | Wire form to backend; validate existing password and confirmation; test protected routes and logout. |
+| [#45](https://github.com/Ahmeddramadann1/Learning-Platform/issues/45) | Complete per-lesson PDF materials and video checks | NourNassar88 | Todo | Associate actual materials and videos with lessons; verify downloads and playback. |
+| [#46](https://github.com/Ahmeddramadann1/Learning-Platform/issues/46) | Configure CI/CD and verify live deployment | NourNassar88; zeinab-ahmed727 | In Progress | Deploy integrated service with persistent data; verify automated deployment, smoke tests and README live URL. |
+
+[Actual Project Board](https://github.com/users/Ahmeddramadann1/projects/1/views/1) · [Board snapshot](GitHub-Project-Board.md) · [Milestones](Milestones.md)
+
+## Release gates
+- Review [Scrum PR #47](https://github.com/Ahmeddramadann1/Learning-Platform/pull/47) and this documentation change; preserve individual commits.
+- Publish and review the separate integration fix for #41; run automated tests and real browser acceptance.
+- Complete the outstanding account and learning-content work with the assigned owners.
+- DevOps owners verify automated testing and deployment on a host compatible with the Python server and persistent database.
+- Add a working, verified live URL to README; exercise register, login, course enrollment, lesson, progress and assessments on that deployment.
+- Update the actual board after review; close only issues whose acceptance criteria are satisfied.

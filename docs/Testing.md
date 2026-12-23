@@ -1,4 +1,4 @@
-﻿# Testing Report
+# Testing Report
 
 ## Testing Method
 Automated integration tests were implemented using Python unittest and a temporary SQLite database.
@@ -41,3 +41,11 @@ Automated integration tests were implemented using Python unittest and a tempora
 
 ## Conclusion
 All 20 automated tests passed successfully.
+
+## Member 4 final integration check — 23 December 2026
+
+Main snapshot `6c28dcd`, tested on 23 December 2026: all 37 existing Python unittest methods passed in 1.921 seconds; all three canonical JavaScript scripts passed. The two legacy root scripts `test_courses.js` and `test_ui.js` failed due to incorrect relative paths.
+
+Separate locally prepared changes for [#41](https://github.com/Ahmeddramadann1/Learning-Platform/issues/41) passed 42 Python unittest methods (37 existing, 5 new real HTTP integration tests), all three canonical JS scripts and both corrected root compatibility entry points. These changes are not included in this documentation branch and are not yet verified on GitHub CI. The five new tests exercise the actual team's server, register/login two students into a temporary database, validate enrollment isolation/persistence, author permissions, duplicate publishing, chapter-completion gate, correct-answer privacy, weighted grading, invalid submissions, retained results/progress/favorites after cancellation, and logout. No shared database is modified.
+
+See [Member 4 acceptance checklist](member4/Acceptance-Checklist.md). Browser appearance, complete live-site acceptance and deployment remain pending. The earlier 20-test section above is a historical report, not the current suite count.
