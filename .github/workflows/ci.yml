@@ -40,3 +40,28 @@ jobs:
               node "$file"
             fi
           done
+
+  deploy-railway:
+    name: Deploy to Railway
+    needs: [python-tests, javascript-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.RAILWAY_SERVICE_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: railway-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_SERVICE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify deployment credentials
+        run: test -n "$RAILWAY_TOKEN"
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+      - name: Deploy tested source
+        run: railway up --ci --service "$RAILWAY_SERVICE_ID"

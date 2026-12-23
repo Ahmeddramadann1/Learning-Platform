@@ -50,6 +50,15 @@ function flush(){return new Promise(resolve=>setImmediate(resolve))}
         const b=scope.querySelectorAll('button').find(n=>n.textContent===label&&!n.disabled);
         assert.ok(b,'Button: '+label);await b.fire('click');await flush();
     };
+    await click('♡');
+    assert.equal(nodes['favorites-count'].textContent,'1');
+    assert.equal(list.querySelector('.favorite-button').attributes['aria-pressed'],'true');
+    await nodes['favorites-tab'].fire('click');await flush();
+    assert.equal(list.querySelectorAll('.course-card').length,1);
+    await click('♥');
+    assert.equal(nodes['favorites-count'].textContent,'0');
+    assert.equal(list.querySelectorAll('.course-card').length,0);
+    await nodes['all-tab'].fire('click');await flush();
     await click('التسجيل في الكورس');
     await nodes['my-tab'].fire('click');await flush();
     assert.equal(list.querySelectorAll('.course-card').length,1);
@@ -78,5 +87,5 @@ function flush(){return new Promise(resolve=>setImmediate(resolve))}
     await nodes['my-tab'].fire('click');await flush();
     await click('إلغاء التسجيل');
     assert.equal(list.querySelectorAll('.course-card').length,0);
-    console.log('PASS: page wiring, enroll, My Courses, lesson completion, quiz dialog/submit/grade, author form/publish, cancel.');
+    console.log('PASS: page wiring, favorite toggle and list, enroll, My Courses, lesson completion, quiz dialog/submit/grade, author form/publish, cancel.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

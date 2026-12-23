@@ -1,4 +1,6 @@
 import json
+import os
+import time
 import secrets
 import threading
 from html import escape
@@ -8,6 +10,7 @@ from urllib.parse import urlsplit, parse_qs
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 from backend.auth import (
+    DB_PATH,
     get_connection,
     register_user,
     login_user,
@@ -22,6 +25,9 @@ from backend.assessments import handle_assessment_request
 # Session storage
 SESSIONS = {}
 SESSIONS_LOCK = threading.Lock()
+HOSTED = os.environ.get("APP_DEPLOYMENT") == "1" or bool(os.environ.get("RAILWAY_ENVIRONMENT"))
+SESSION_SECONDS = 86400
+MAX_BODY_BYTES = 128000
 
 
 # Files that visitors can open without logging in
@@ -53,6 +59,32 @@ def get_favorites(db, student_id):
 
 
 class LearningPlatformHandler(SimpleHTTPRequestHandler):
+    timeout = 15
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+        if HOSTED:
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+        super().end_headers()
+
+    def valid_write_request(self):
+        origin = self.headers.get("Origin")
+        if origin:
+            parsed = urlsplit(origin)
+            if parsed.scheme not in ("http", "https") or parsed.netloc != self.headers.get("Host"):
+                self.send_error(403, "Cross-origin request not permitted")
+                return False
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 <= length <= MAX_BODY_BYTES:
+                raise ValueError
+        except ValueError:
+            self.send_error(413, "Request body too large or invalid")
+            return False
+        return True
+
 
     def get_current_student(self):
         """Check whether the visitor has a valid login session."""
@@ -69,6 +101,9 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
         with SESSIONS_LOCK:
             student = SESSIONS.get(session_id)
+            if student and student.get("_expires_at", float("inf")) <= time.time():
+                SESSIONS.pop(session_id, None)
+                student = None
 
         return student
 
@@ -78,11 +113,16 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         session_id = secrets.token_urlsafe(32)
 
         with SESSIONS_LOCK:
-            SESSIONS[session_id] = student
+            now = time.time()
+            for key in list(SESSIONS):
+                if SESSIONS[key].get("_expires_at", float("inf")) <= now:
+                    del SESSIONS[key]
+            SESSIONS[session_id] = dict(student, _expires_at=now + SESSION_SECONDS)
 
         return (
             "session_id=" + session_id
             + "; HttpOnly; Path=/; SameSite=Lax; Max-Age=86400"
+            + ("; Secure" if HOSTED else "")
         )
 
     def end_session(self):
@@ -104,6 +144,7 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         self.send_header(
             "Set-Cookie",
             "session_id=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0"
+            + ("; Secure" if HOSTED else "")
         )
         self.end_headers()
 
@@ -181,6 +222,15 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         path = url.path
+
+        if path == "/health":
+            try:
+                with get_connection() as db:
+                    db.execute("SELECT 1 FROM students LIMIT 1").fetchone()
+                self.reply('{"status":"ok"}', "application/json")
+            except Exception:
+                self.reply('{"status":"unavailable"}', "application/json", 503)
+            return
 
         if handle_assessment_request(self, get_connection):
             return
@@ -428,6 +478,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
+        if HOSTED and not self.valid_write_request():
+            return
         path = urlsplit(self.path).path
 
         if handle_assessment_request(self, get_connection):
@@ -660,6 +712,8 @@ class LearningPlatformHandler(SimpleHTTPRequestHandler):
 
 
     def do_DELETE(self):
+        if HOSTED and not self.valid_write_request():
+            return
         path = urlsplit(self.path).path
 
         if path != "/api/lesson-notes":
@@ -718,6 +772,7 @@ if __name__ == "__main__":
     import webbrowser
 
     os.chdir(Path(__file__).resolve().parent)
+    first_start = not DB_PATH.exists()
 
     with get_connection() as db:
         db.executescript(
@@ -727,24 +782,28 @@ if __name__ == "__main__":
         )
         ensure_course_metadata(db)
 
-    try:
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 8010),
-            LearningPlatformHandler
-        )
-    except OSError:
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            LearningPlatformHandler
-        )
+    if first_start and os.environ.get("APP_SEED_DEMO") == "1":
+        from database.seed_member4_courses import seed as seed_courses
+        from database.seed_member4_quizzes import seed as seed_quiz
+        seed_courses()
+        seed_quiz()
 
-    address = f"http://127.0.0.1:{server.server_port}/"
+    if HOSTED:
+        # Railway injects PORT and terminates public TLS at its proxy.
+        server = ThreadingHTTPServer(("0.0.0.0", int(os.environ["PORT"])), LearningPlatformHandler)
+    else:
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", 8010), LearningPlatformHandler)
+        except OSError:
+            server = ThreadingHTTPServer(("127.0.0.1", 0), LearningPlatformHandler)
+
+    address = f"http://{server.server_address[0]}:{server.server_port}/"
 
     print(address, flush=True)
     print("Keep this window open. Press Ctrl+C to stop.")
 
     with server:
-        if "--no-browser" not in sys.argv:
+        if not HOSTED and "--no-browser" not in sys.argv:
             webbrowser.open(address)
 
         try:

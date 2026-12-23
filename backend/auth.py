@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 import hashlib
 import secrets
@@ -9,13 +10,34 @@ from contextlib import contextmanager
 
 # Database location
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "learning.db"
+def database_path():
+    """Use the persistent mounted directory in hosted mode; never silently fall back."""
+    hosted = os.environ.get("APP_DEPLOYMENT") == "1" or bool(os.environ.get("RAILWAY_ENVIRONMENT"))
+    mount = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+    configured = os.environ.get("APP_DATA_DIR") or mount
+    if hosted:
+        if os.environ.get("RAILWAY_ENVIRONMENT") and not mount:
+            raise RuntimeError("Attach a persistent Railway volume before starting the server.")
+        if not configured:
+            raise RuntimeError("APP_DATA_DIR must point to persistent storage.")
+    if configured:
+        directory = Path(configured)
+        if not directory.is_absolute() or not directory.is_dir():
+            raise RuntimeError("The persistent data directory must already exist and be absolute.")
+        if mount and directory.resolve() != Path(mount).resolve():
+            raise RuntimeError("APP_DATA_DIR must match the Railway volume mount path.")
+        return directory / "learning.db"
+    return BASE_DIR / "database" / "learning.db"
+
+
+DB_PATH = database_path()
 
 
 # Connect to database and close connection automatically
 @contextmanager
 def get_connection():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
         conn.commit()
