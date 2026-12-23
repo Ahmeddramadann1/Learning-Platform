@@ -1,70 +1,43 @@
-# Member 4 — Scrum Meeting Notes
+# Scrum Meeting Notes — Phase 2 / Member 4
 
-## Meeting Information
+## Actual meeting
 
-- **Meeting Date:** Friday, 18 December 2026
-- **Implementation Follow-up:** 20–21 December 2026
-- **Sprint:** Phase 2
-- **Project:** Learning Platform
-- **Member:** Ramadan Ashraf
-- **Role:** Courses Management
-- **Attendees:** [Confirm actual meeting attendees]
+- Date: Friday, 18 December 2026.
+- Attendees: Menna Tamer, Zeinab Ahmed, Ahmed Ramadan, Ramadan Ashraf, Nour.
+- Objective: discuss Phase 2 distribution and integration of team features.
+- Confirmed decision: responsibilities were distributed among the five team members. Ramadan Ashraf is responsible for course enrollment/My Courses, course filtering/sorting and related project-management documentation.
+- Source for meeting occurrence, attendance and distribution: Ramadan Ashraf's confirmation on 23 December 2026. No exact meeting time or additional agreement was supplied.
 
-## Completed Tasks — Implementation Follow-up
+## Review and implementation follow-up — 23 December 2026 (not a separate meeting)
 
-- Implemented course enrollment and duplicate enrollment prevention.
-- Developed My Courses and course cancellation.
-- Implemented course searching, filtering, and sorting.
-- Improved the courses user interface and JavaScript structure.
-- Implemented quiz creation, automatic grading, and assessment results.
-- Updated the Use Case Diagram and Class Diagram.
-- Prepared the Product Backlog and Milestones.
-- Organized the implementation into separate GitHub feature branches.
+### Completed since the meeting
+- Eleven Member 4 feature/documentation PRs #27–35 and #36–37 are merged.
+- Course enrollment, My Courses, cancellation, search/filter/sort, assessments and results are implemented.
+- Existing Use Case and Class diagrams preserved; added Member 4 sequence/activity models and requirements traceability.
+- Course-page regression fixes and actual authenticated server tests prepared locally.
+- 42 Python tests passed; all three canonical JavaScript scripts passed. The two root JS compatibility entry points also passed.
 
-## Problems and Solutions
+### Challenges and solutions
 
-| Problem | Solution | Status |
+| Problem | Resolution / next action | Status |
 |---|---|---|
-| Git patch compatibility issues on Windows | Applied patches using the ignore-whitespace option. | Resolved |
-| GitHub authentication failure during push | Reauthenticated using Git Credential Manager and browser authentication. | Resolved |
-| Duplicate course enrollment | Added database constraints and backend validation. | Resolved in code |
-| Assessment access before lesson completion | Added server-side enrollment and chapter completion validation. | Resolved in code |
-| Integration with other team members' features | Reused the existing authentication, database, progress, and favorite services. | Pending final review |
+| Duplicate enrollment | Composite SQLite key plus 409 API validation | Merged |
+| Assessments unlocked incorrectly in a client-only approach | Validate session, enrollment and all chapter lessons on server; grade on server | Merged; new real-server tests pass |
+| Course favorite control and account links lost during integration | Restore only the courses page controls and links; preserve teammate pages | Fixed locally, PR pending |
+| Duplicate JS test entry points use wrong relative paths | Make legacy root entries invoke canonical tests in tests/ | Fixed locally |
+| Public GitHub Projects has no linked Project | Confirm existing private project and permission; owner links or creates actual board | Pending |
+| Commit identity differs from PR author | Confirm Git author settings before next commits; preserve shared history | Action for Ramadan |
+| Video assets and live deployment | Coordinate with Member 5; Member 2 assists CD. Do not claim live release before URL works | Pending team handoff |
 
-## Implementation Decisions for Team Review
-
-- Organize features into separate GitHub branches.
-- Preserve student progress and assessment results after course cancellation.
-- Allow students to access assessments after completing chapter lessons.
-- Calculate assessment grades automatically on the server.
-- Require team review before merging changes into the main branch.
-
-## Testing Results
-
-- 28 Python automated tests passed locally.
-- Three JavaScript test suites passed locally.
-- Final integrated browser testing remains pending.
-
-## Action Items
+### Action items
 
 | Action | Owner | Status |
 |---|---|---|
-| Implement course management features | Ramadan Ashraf | Completed |
-| Implement quiz functionality | Ramadan Ashraf | Completed |
-| Prepare UML diagrams | Ramadan Ashraf | Completed |
-| Prepare project documentation | Ramadan Ashraf | Completed |
-| Review and test the integrated platform | Project Team | Pending |
-| Review and merge pull requests | Project Team | Pending |
-| Update the GitHub Project Board | Ramadan Ashraf | Pending |
+| Review, push and open PRs for local fixes and documentation | Ramadan Ashraf | In Progress |
+| Link/update real GitHub Project and milestone with existing work | Ramadan Ashraf + repository owner | Pending permission |
+| Verify integrated browser demonstration | Ramadan Ashraf + team | Pending |
+| Complete shared profile/account/materials integration where applicable | Relevant feature owners | Pending review |
+| Deploy live, verify automatic deployment, and record actual URL | Nour + Zeinab Ahmed | Pending |
+| Review PR #38 and remaining PRs without conflicts | Team | Pending |
 
-## Next Steps
-
-- Complete final integration testing.
-- Review submitted pull requests.
-- Update the Project Board status.
-- Resolve remaining integration issues.
-- Prepare the final university project demonstration.
-
-## Meeting Confirmation
-
-Actual attendees and agreed meeting decisions should be confirmed with the team. The implementation follow-up records work performed after the meeting.
+No action-item due dates were confirmed beyond the already-existing milestone due date recorded in Milestones.md. Record actual decisions and deadlines at the next real meeting.
