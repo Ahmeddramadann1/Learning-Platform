@@ -35,3 +35,10 @@ Pending final integration testing and code review.
 - Team Members: Review integration and pull requests.
 
 **Team Decisions:**
+- Phase 2 feature responsibilities were distributed across the five team members (confirmed by Ramadan Ashraf on 23 December 2026).
+- Attendees were the five team members: Menna Tamer, Zeinab Ahmed, Ahmed Ramadan, Ramadan Ashraf and Nour.
+- No additional historical decisions or deadlines are inferred.
+
+## Member 4 follow-up — 23 December 2026
+
+This is an implementation/repository review update, not a separate Scrum meeting. See [Member 4 follow-up and actual blockers](docs/member4/Scrum-Meeting-Notes.md).
