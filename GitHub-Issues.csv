@@ -1,14 +1,21 @@
-Backlog ID,Title,Description,Priority,Story Points,Milestone,Proposed Status,Labels
-M4-01,Implement course enrollment,"Enroll valid student in course; prevent duplicate; persist per student.",High,5,Phase 2 - Courses Features,In Review,feature
-M4-02,Implement My Courses,"Show current student's enrollments and empty state; persist across refresh.",High,3,Phase 2 - Courses Features,In Review,feature
-M4-03,Implement course filtering,"Combine category and level filters with existing search.",High,3,Phase 2 - Courses Features,In Review,feature
-M4-04,Implement course name sorting,"Provide ascending and descending name order and reset.",Medium,2,Phase 2 - Courses Features,In Review,feature
-M4-05,Document course use cases and classes,"Review UML against shared system model.",Medium,2,Phase 2 - Documentation,In Review,documentation
-M4-06,Organize GitHub project board,"Add existing or new issues; link milestones; set statuses and priorities.",Medium,2,Phase 2 - Documentation,To Do,documentation
-M4-07,Maintain Scrum meeting notes,"Record actual date attendees decisions blockers and follow-up actions.",Medium,1,Phase 2 - Documentation,To Do,documentation
-M4-08,Integrate courses with shared server,"Verify authentication migration real course data and lesson navigation; request review.",High,3,Phase 2 - Integration & Release,To Do,integration
-M4-09,Implement course unenrollment,"Cancel the current student enrollment; preserve other students and course data; allow re-enrollment.",Medium,2,Phase 2 - Courses Features,In Review,feature
-M4-10,Improve course UI and metadata,"Responsive course cards, descriptions, counts and filter results.",Medium,3,Phase 2 - Courses Features,In Review,feature
-M4-11,Implement chapter assessments,"Require enrollment and chapter completion; grade on backend and save attempts.",High,5,Phase 2 - Assessments,In Review,feature
-M4-12,Implement quiz authoring,"Authorized author creates MCQs, correct answers and points; one quiz per chapter.",High,5,Phase 2 - Assessments,In Review,feature
-M4-13,Display assessment results,"Show score, maximum, correct count, best and retakes.",Medium,3,Phase 2 - Assessments,In Review,feature
+Backlog ID,Title,Description,Priority,Story Points,Milestone,Proposed Status,Labels,Parent Issue,PR Evidence,Actual GitHub Issue,Assignee
+M4-01,Implement course enrollment,Enroll valid student in course; prevent duplicate; persist per student.,High,5,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#35,#21,ROMA2500
+M4-02,Implement My Courses,Show current student's enrollments and empty state; persist across refresh.,High,3,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#34,#21,ROMA2500
+M4-03,Implement course filtering,Combine category and level filters with existing search.,High,3,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#32,#21,ROMA2500
+M4-04,Implement course name sorting,Provide ascending and descending name order and reset.,Medium,2,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#31,#21,ROMA2500
+M4-05,Document course use cases and classes,Review UML against shared system model.,Medium,2,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),documentation,#21,#37,#21,ROMA2500
+M4-06,Organize GitHub project board,Add existing or new issues; link milestones; set statuses and priorities.,Medium,2,Phase 2 - Integration and Release,In Progress (actual issue #40; review pending),documentation,#21,,#40,ROMA2500
+M4-07,Maintain Scrum meeting notes,Record actual date attendees decisions blockers and follow-up actions.,Medium,1,Phase 2 - Integration and Release,In Progress (actual issue #40; review pending),documentation,#21,#36; #47 (open),#40,ROMA2500
+M4-08,Integrate courses with shared server,Verify authentication migration real course data and lesson navigation; request review.,High,3,Phase 2 - Integration and Release,In Progress (local fixes; PR pending),integration,#21,,#41,ROMA2500
+M4-09,Implement course unenrollment,Cancel the current student enrollment; preserve other students and course data; allow re-enrollment.,Medium,2,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#33,#21,ROMA2500
+M4-10,Improve course UI and metadata,"Responsive course cards, descriptions, counts and filter results.",Medium,3,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#30,#21,ROMA2500
+M4-11,Implement chapter assessments,Require enrollment and chapter completion; grade on backend and save attempts.,High,5,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#28,#21,ROMA2500
+M4-12,Implement quiz authoring,"Authorized author creates MCQs, correct answers and points; one quiz per chapter.",High,5,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#29,#21,ROMA2500
+M4-13,Display assessment results,"Show score, maximum, correct count, best and retakes.",Medium,3,Phase 2 - Courses Management and Assessments,Done (merged PR; parent #21 Done),feature,#21,#27,#21,ROMA2500
+M4-14,Repair course integration regressions,"Restore favorites/navigation/progress, correct test entry points, verify real server.",High,3,Phase 2 - Integration and Release,In Progress (local fixes; PR pending),integration,#21,,#41,ROMA2500
+M4-15,Complete Member 4 specs and diagrams,"Add acceptance matrix, sequence and activity models; update docs.",Medium,2,Phase 2 - Integration and Release,In Progress (actual issue #40; review pending),documentation,#21,,#40,ROMA2500
+M4-16,Final integration review and release handoff,Review new PRs; board and browser acceptance; coordinate deployment owners.,High,2,Phase 2 - Integration and Release,In Progress (deployment pending),integration,#21,,#46,NourNassar88; zeinab-ahmed727
+TEAM-42,Complete Phase 2 SRS and project documentation,"Complete team-wide requirements, diagrams, setup documentation and review Member 4 specification.",,,Phase 2 - Integration and Release,Todo (actual board),,,,#42,mennatamer55
+TEAM-43,Persist student profile updates in the database,Save authenticated profile edits server-side; reload and relogin demonstrate persistence.,,,Phase 2 - Integration and Release,Todo (actual board),,,,#43,mennatamer55
+TEAM-44,Complete change-password UI and session checks,Wire form to backend; validate existing password and confirmation; test protected routes and logout.,,,Phase 2 - Integration and Release,Todo (actual board),,,,#44,zeinab-ahmed727
+TEAM-45,Complete per-lesson PDF materials and video checks,Associate actual materials and videos with lessons; verify downloads and playback.,,,Phase 2 - Integration and Release,Todo (actual board),,,,#45,NourNassar88
